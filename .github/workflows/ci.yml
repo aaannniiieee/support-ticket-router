@@ -1,0 +1,126 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  PYTHONIOENCODING: utf-8
+  MLFLOW_TRACKING_URI: sqlite:///mlflow.db
+
+jobs:
+  pipeline-tests-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          mkdir -p ci_logs
+
+      - name: Pipeline v1 (baseline) is published
+        run: python -m pipeline.run --version v1 | tee ci_logs/pipeline_v1.log
+        shell: bash -o pipefail {0}
+      - name: Pipeline v2 must be blocked (worse than champion)
+        run: "! python -m pipeline.run --version v2 | tee ci_logs/pipeline_v2.log"
+        shell: bash {0}
+      - name: Pipeline v3 must be blocked (below threshold)
+        run: "! python -m pipeline.run --version v3 | tee ci_logs/pipeline_v3.log"
+        shell: bash {0}
+      - name: Pipeline v4 is published (champion)
+        run: python -m pipeline.run --version v4 | tee ci_logs/pipeline_v4.log
+        shell: bash -o pipefail {0}
+      - name: Rerun v4 does not change the release
+        run: python -m pipeline.run --version v4 | tee ci_logs/pipeline_v4_rerun.log
+        shell: bash -o pipefail {0}
+
+      - name: Tests
+        run: pytest --junitxml=ci_logs/pytest.xml | tee ci_logs/pytest.log
+        shell: bash -o pipefail {0}
+
+      - name: Monitoring on simulated traffic
+        run: |
+          LOG_PATH=ci_logs/requests.jsonl python scripts/simulate_traffic.py -n 200
+          python scripts/monitor.py --log ci_logs/requests.jsonl --out ci_logs/monitoring_summary.json --fail-on-alert
+
+      - name: Docker build
+        run: |
+          TAG=${GITHUB_SHA::7}
+          docker build --build-arg GIT_COMMIT=$GITHUB_SHA -t ticket-router:$TAG -t ticket-router:v4 . | tee ci_logs/docker_build.log
+          docker image ls ticket-router | tee -a ci_logs/docker_build.log
+        shell: bash -o pipefail {0}
+
+      - name: Docker smoke test (champion v4)
+        run: |
+          docker run -d --name svc -p 8000:8000 ticket-router:v4
+          python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4 | tee ci_logs/docker_smoke_v4.log
+        shell: bash -o pipefail {0}
+
+      - name: Rollback to v1 and smoke test again
+        run: |
+          docker run -d --name svc_rollback -e MODEL_VERSION=v1 -p 8001:8000 ticket-router:v4
+          python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1 | tee ci_logs/docker_smoke_rollback_v1.log
+          docker logs svc > ci_logs/docker_svc_v4.log 2>&1
+          docker logs svc_rollback > ci_logs/docker_svc_rollback_v1.log 2>&1
+        shell: bash -o pipefail {0}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-evidence
+          path: |
+            ci_logs/
+            artifacts/pipeline_runs/
+            artifacts/service/release_history.jsonl
+
+  airflow:
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "5"
+      AIRFLOW_VERSION: "3.4.1"
+      PROJECT_DIR: ${{ github.workspace }}
+      PIPELINE_PYTHON: ${{ github.workspace }}/.venv-project/bin/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Project venv
+        run: |
+          python -m venv .venv-project
+          .venv-project/bin/pip install -q -r requirements.txt
+      - name: Airflow venv
+        run: |
+          python -m venv .venv-airflow
+          .venv-airflow/bin/pip install -q "apache-airflow==${AIRFLOW_VERSION}" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-3.12.txt"
+          .venv-airflow/bin/pip install -q playwright
+          .venv-airflow/bin/python -m playwright install --with-deps chromium
+      - name: Start Airflow standalone
+        run: |
+          mkdir -p artifacts/airflow
+          nohup .venv-airflow/bin/airflow standalone > artifacts/airflow/standalone.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8080/api/v2/monitor/health && break; sleep 2; done
+          for i in $(seq 1 60); do .venv-airflow/bin/airflow dags list 2>/dev/null | grep -q ticket_router_pipeline && break; sleep 2; done
+          .venv-airflow/bin/airflow dags list-import-errors
+          .venv-airflow/bin/airflow dags unpause ticket_router_pipeline
+      - name: DAG runs (success, blocked, rerun)
+        run: bash scripts/airflow_ci_runs.sh
+      - name: Screenshots of Airflow UI
+        if: always()
+        run: .venv-airflow/bin/python scripts/screenshots_airflow.py --out artifacts/airflow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airflow-evidence
+          path: artifacts/airflow/

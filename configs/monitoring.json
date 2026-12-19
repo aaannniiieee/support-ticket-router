@@ -1,0 +1,9 @@
+{
+  "max_error_rate": 0.01,
+  "max_reject_rate": 0.2,
+  "max_latency_p95_ms": 50,
+  "low_confidence": 0.5,
+  "max_low_confidence_share": 0.3,
+  "max_label_share": 0.5,
+  "rollback_rule": "Если два окна подряд (по 200 запросов) есть ALERT по error_rate или low_confidence_share, а доля переназначенных оператором обращений за сутки выше 20%, откатываем champion на previous: python -m pipeline.rollback"
+}

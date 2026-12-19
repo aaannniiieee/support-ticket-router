@@ -43,6 +43,7 @@ def main(version: str) -> dict:
             "model_version": version,
             "description": cfg["description"],
             "config_sha256": cfg["config_sha256"],
+            "preprocessing_version": cfg.get("preprocessing", "none"),
             "features_version": f"{cfg['features']['kind']}-{cfg['features']['analyzer']}-"
                                 f"{cfg['features']['ngram_range'][0]}{cfg['features']['ngram_range'][1]}",
             "data_version": manifest["data_version"],

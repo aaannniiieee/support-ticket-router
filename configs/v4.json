@@ -1,0 +1,9 @@
+{
+  "version": "v4",
+  "description": "v2 + нормализация: латиница и транслит переводятся в кириллицу до признаков (по разбору ошибки b05 у v2)",
+  "seed": 42,
+  "train_fraction": 1.0,
+  "preprocessing": "translit_v1",
+  "features": {"kind": "tfidf", "analyzer": "char_wb", "ngram_range": [2, 5], "lowercase": true, "sublinear_tf": true},
+  "model": {"kind": "logreg", "C": 10.0, "max_iter": 2000, "class_weight": "balanced"}
+}

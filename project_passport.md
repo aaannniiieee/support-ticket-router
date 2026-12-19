@@ -14,7 +14,7 @@
 
 | Компонент | Версия |
 |---|---|
-| Репозиторий | REPO_URL, тег `submission` |
+| Репозиторий | https://github.com/aaannniiieee/ml-lifecycle-project, тег `submission` |
 | Код выпуска v4 | commit `3973742` (`git_dirty=False`), тег записан в MLflow-run |
 | Окружение | Python 3.12.7, scikit-learn 1.10.0, numpy 2.5.5, pandas 3.1.2, MLflow 3.18.2, FastAPI 0.168.3 (`requirements.txt`); Airflow 3.4.1 в отдельном окружении |
 | Данные | `tickets_v1`: генератор `pipeline/datagen.py`, seed 42, 300 обращений → train 240 / holdout 60 (стратифицированно); train sha256 `63bad3bba04a…8752`, holdout `e56562dcfda7…e38e` |

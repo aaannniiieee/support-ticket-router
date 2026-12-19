@@ -62,7 +62,8 @@ def main(version: str) -> dict:
         mlflow.log_artifact(f"configs/{version}.json", artifact_path="config")
         mlflow.log_artifact(str(DATA_DIR / "manifest.json"), artifact_path="data")
         info = mlflow.sklearn.log_model(model, name="model",
-                                        input_example=["Не проходит оплата картой"])
+                                        input_example=["Не проходит оплата картой"],
+                                        skops_trusted_types=["app.text.normalize_batch"])
 
     run_info = {"version": version, "run_id": run.info.run_id, "model_uri": info.model_uri,
                 "model_sha256": model_sha, "holdout_macro_f1": round(holdout_f1, 4),

@@ -5,6 +5,7 @@ import sys
 import time
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
@@ -62,7 +63,7 @@ def main(version: str) -> dict:
         mlflow.log_artifact(f"configs/{version}.json", artifact_path="config")
         mlflow.log_artifact(str(DATA_DIR / "manifest.json"), artifact_path="data")
         info = mlflow.sklearn.log_model(model, name="model",
-                                        input_example=["Не проходит оплата картой"],
+                                        input_example=np.array(["Не проходит оплата картой"]),
                                         skops_trusted_types=["app.text.normalize_batch"])
 
     run_info = {"version": version, "run_id": run.info.run_id, "model_uri": info.model_uri,

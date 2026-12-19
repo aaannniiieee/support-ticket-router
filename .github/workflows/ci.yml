@@ -29,10 +29,10 @@ jobs:
         shell: bash -o pipefail {0}
       - name: Pipeline v2 must be blocked (worse than champion)
         run: "! python -m pipeline.run --version v2 | tee ci_logs/pipeline_v2.log"
-        shell: bash {0}
+        shell: bash -o pipefail {0}
       - name: Pipeline v3 must be blocked (below threshold)
         run: "! python -m pipeline.run --version v3 | tee ci_logs/pipeline_v3.log"
-        shell: bash {0}
+        shell: bash -o pipefail {0}
       - name: Pipeline v4 is published (champion)
         run: python -m pipeline.run --version v4 | tee ci_logs/pipeline_v4.log
         shell: bash -o pipefail {0}

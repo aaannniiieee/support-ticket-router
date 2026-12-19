@@ -1,0 +1,8 @@
+{
+  "version": "v3",
+  "description": "плохой кандидат для демонстрации quality gate: обучен на 5% данных",
+  "seed": 42,
+  "train_fraction": 0.05,
+  "features": {"kind": "count", "analyzer": "word", "ngram_range": [1, 1], "lowercase": true},
+  "model": {"kind": "multinomial_nb", "alpha": 1.0}
+}

@@ -1,0 +1,8 @@
+{
+  "version": "v1",
+  "description": "baseline: мешок слов + наивный Байес",
+  "seed": 42,
+  "train_fraction": 1.0,
+  "features": {"kind": "count", "analyzer": "word", "ngram_range": [1, 1], "lowercase": true},
+  "model": {"kind": "multinomial_nb", "alpha": 1.0}
+}

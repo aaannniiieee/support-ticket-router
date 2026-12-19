@@ -1,0 +1,6 @@
+{
+  "data_version": "tickets_v1",
+  "seed": 42,
+  "n_per_label": 60,
+  "holdout_fraction": 0.2
+}

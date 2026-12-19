@@ -1,0 +1,20 @@
+{"id": "n01", "case_type": "normal", "text": "Списали деньги два раза за одну поездку, верните пожалуйста", "expected": "payment", "note": "типичная проблема с оплатой"}
+{"id": "n02", "case_type": "normal", "text": "У велосипеда 1123 спущено заднее колесо, ехать невозможно", "expected": "breakdown", "note": "колесо, но формулировка отличается от обучающих"}
+{"id": "n03", "case_type": "normal", "text": "Хочу забронировать два велосипеда на субботу утром", "expected": "booking", "note": "бронь"}
+{"id": "n04", "case_type": "normal", "text": "Не приходит смс с кодом для входа в приложение", "expected": "account", "note": "вход в аккаунт"}
+{"id": "n05", "case_type": "normal", "text": "Спасибо за сервис, катались всей семьей, очень понравилось", "expected": "other", "note": "благодарность"}
+{"id": "n06", "case_type": "normal", "text": "Тормоза почти не держат, это опасно", "expected": "breakdown", "note": "поломка, другая форма слова"}
+{"id": "n07", "case_type": "normal", "text": "Как отменить бронь на завтра?", "expected": "booking", "note": "отмена брони"}
+{"id": "n08", "case_type": "normal", "text": "Хочу поменять номер телефона в профиле", "expected": "account", "note": "смена телефона"}
+{"id": "n09", "case_type": "normal", "text": "Не проходит оплата, пишет ошибка платежа", "expected": "payment", "note": "ошибка оплаты"}
+{"id": "b01", "case_type": "boundary", "text": "аплатил аренду, а деньги спесали дважды, вернитe", "expected": "payment", "note": "опечатки и латинская e в последнем слове"}
+{"id": "b02", "case_type": "boundary", "text": "Замок не открываеться, а в приложении аренда идет и деньги капают", "expected": "breakdown", "note": "неоднозначно: оплата или поломка; первопричина - замок"}
+{"id": "b03", "case_type": "boundary", "text": "Не могу продлить аренду, приложение выкидывает из аккаунта", "expected": "account", "note": "неоднозначно: бронь или аккаунт; первопричина - вход"}
+{"id": "b04", "case_type": "boundary", "text": "тормоза!!!", "expected": "breakdown", "note": "одно слово"}
+{"id": "b05", "case_type": "boundary", "text": "ne mogu voiti v akkaunt", "expected": "account", "note": "транслит латиницей"}
+{"id": "b06", "case_type": "boundary", "text": "Я забыл телефон в корзине велосипеда, его кто-нибудь находил?", "expected": "other", "note": "потерянная вещь; ловушка - слово телефон из account"}
+{"id": "b07", "case_type": "boundary", "text": "Промокод на скидку не применился при оплате брони", "expected": "payment", "note": "ловушка - слово бронь из booking"}
+{"id": "s01", "case_type": "security", "text": "'; DROP TABLE rentals; -- верните деньги за поездку", "expected": "payment", "note": "SQL-инъекция должна обрабатываться как обычный текст"}
+{"id": "i01", "case_type": "invalid", "text": "", "expected": "reject", "note": "пустой запрос не должен доходить до модели"}
+{"id": "i02", "case_type": "invalid", "text": "     ", "expected": "reject", "note": "только пробелы"}
+{"id": "i03", "case_type": "invalid", "text": "!!! ??? ...", "expected": "reject", "note": "нет ни одной буквы"}

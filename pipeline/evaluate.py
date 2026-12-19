@@ -84,7 +84,7 @@ def main(version: str) -> dict:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     cm.to_csv(out / "confusion_matrix.csv", lineterminator="\n")
-    (out / "errors.md").write_text(errors_markdown(version, rows), encoding="utf-8")
+    (out / "errors.md").write_text(errors_markdown(version, rows), encoding="utf-8", newline="\n")
     write_json(out / "metrics.json", {"version": version, "run_id": run_info["run_id"],
                                       "model_sha256": run_info["model_sha256"],
                                       "holdout_macro_f1": run_info["holdout_macro_f1"],

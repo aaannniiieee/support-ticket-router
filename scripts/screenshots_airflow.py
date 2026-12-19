@@ -29,8 +29,8 @@ def main() -> None:
         page = browser.new_page(viewport={"width": 1600, "height": 1000})
         for name, path in PAGES.items():
             try:
-                page.goto(args.base + path, wait_until="networkidle", timeout=60_000)
-                page.wait_for_timeout(2500)
+                page.goto(args.base + path, wait_until="load", timeout=60_000)
+                page.wait_for_timeout(6000)
                 page.screenshot(path=str(out / name), full_page=True)
                 print(f"saved {name}")
             except Exception as e:

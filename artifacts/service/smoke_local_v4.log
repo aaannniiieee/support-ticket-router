@@ -1,0 +1,7 @@
+[OK] GET /health -> 200: {"status": "ok", "model_version": "v4"}
+[OK] GET /version: {"model_version": "v4", "registry_name": "support-ticket-router", "registry_version": 2, "run_id": "340a8ee4b4194daba96a9a726b09114c", "model_sha256": "6f2ac52f43f758e51cff3358fd5dfb11a41d890ada1d9f9c05199e937e1f8678", "data_version": "tickets_v1", "eval_version": "eval_v1", "macro_f1": 0.9532, "git_commit": "311f0e9b68ec3c24fc446ccc2c0d5dde86278b30", "published_at": "2026-12-19T22:06:58"}
+[OK] версия = v4: "v4"
+[OK] POST /predict -> 200 и request_id: {"request_id": "52ed9d15763a4d21bda1584a94d9425a", "label": "payment", "confidence": 0.9795, "model_version": "v4", "registry_version": 2, "run_id": "340a8ee4b4194daba96a9a726b09114c"}
+[OK] категория = payment: "payment"
+[OK] пустой текст -> 422: {"request_id": "4c30926e6e37492e87fb834b881eaabb", "error": "empty_text", "detail": "текст пустой, слишком длинный или не содержит букв; модель не вызывалась"}
+SMOKE PASSED

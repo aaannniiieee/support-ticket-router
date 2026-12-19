@@ -80,6 +80,7 @@ jobs:
             artifacts/service/release_history.jsonl
 
   airflow:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     env:
       AIRFLOW_HOME: ${{ github.workspace }}/.airflow
@@ -106,15 +107,18 @@ jobs:
             --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-3.12.txt"
           .venv-airflow/bin/pip install -q playwright
           .venv-airflow/bin/python -m playwright install --with-deps chromium
+          echo "$GITHUB_WORKSPACE/.venv-airflow/bin" >> "$GITHUB_PATH"
       - name: Start Airflow standalone
+        timeout-minutes: 8
         run: |
           mkdir -p artifacts/airflow
-          nohup .venv-airflow/bin/airflow standalone > artifacts/airflow/standalone.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf http://localhost:8080/api/v2/monitor/health && break; sleep 2; done
-          for i in $(seq 1 60); do .venv-airflow/bin/airflow dags list 2>/dev/null | grep -q ticket_router_pipeline && break; sleep 2; done
-          .venv-airflow/bin/airflow dags list-import-errors
-          .venv-airflow/bin/airflow dags unpause ticket_router_pipeline
+          nohup airflow standalone > artifacts/airflow/standalone.log 2>&1 &
+          until curl -sf http://localhost:8080/api/v2/monitor/health > artifacts/airflow/health.json; do sleep 3; done
+          until airflow dags list 2>/dev/null | grep -q ticket_router_pipeline; do airflow dags list-import-errors; sleep 5; done
+          airflow dags list | tee artifacts/airflow/dags_list.txt
+          airflow dags unpause ticket_router_pipeline
       - name: DAG runs (success, blocked, rerun)
+        timeout-minutes: 25
         run: bash scripts/airflow_ci_runs.sh
       - name: Screenshots of Airflow UI
         if: always()

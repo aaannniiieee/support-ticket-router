@@ -7,7 +7,7 @@ OUT=artifacts/airflow
 mkdir -p "$OUT"
 
 list_runs() {
-  $AF dags list-runs "$DAG" -o json 2>/dev/null || $AF dags list-runs -d "$DAG" -o json
+  $AF dags list-runs "$DAG" -o json
 }
 
 run_state() {

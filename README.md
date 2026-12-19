@@ -30,7 +30,7 @@ Airflow DAG (dags/) запускает те же шаги; CI (GitHub Actions) �
 | `dags/` | Airflow DAG `ticket_router_pipeline` |
 | `tests/` | API, модель, quality gate, безопасность (41 тест) |
 | `scripts/` | smoke-тест, симуляция трафика, мониторинг, экспорт MLflow, скриншоты |
-| `artifacts/` | доказательства: результаты прогонов, логи сервиса, мониторинг, Airflow, скриншоты, экспорт MLflow |
+| `artifacts/` | доказательства: `pipeline_runs/` (метрики и gate каждой версии), `service/` (smoke, откат, журнал запросов), `monitoring/`, `airflow/` (запуски DAG, логи, скриншоты), `ci/` (логи CI: Docker, smoke, pytest), `mlflow/`, `screenshots/` |
 
 ## Требования к компьютеру
 

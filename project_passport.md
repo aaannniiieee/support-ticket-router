@@ -78,7 +78,7 @@
 | Только после валидации | `publish` проверяет `gate.json` (passed) и что sha256 модели не изменился после validate |
 | Повтор | те же входы → та же модель (sha256 совпадает); `prepare` пишет «без изменений», `publish` — «уже выпущена»; каждый повтор — новый MLflow-run; выпущенная версия не перезаписывается другой моделью |
 | DAG | `ticket_router_pipeline` (`dags/ticket_router_dag.py`), параметр `version`, `retries=1` (у `validate` 0: блокировка детерминирована) |
-| Запуски | AIRFLOW_RUNS |
+| Запуски | Airflow 3.4.1 standalone в CI: `1_success_v4` — success (publish выпустил v4); `2_blocked_v3` — failed: validate failed, publish `upstream_failed`; `3_rerun_v4` — success, publish «уже выпущена, без изменений». Подтверждение: `artifacts/airflow/RUNS.md`, `RUNS_CHECK.txt` (6/6 OK), `dag_runs.json`, `tasks_*.json`, логи задач `task_logs/`, скриншоты `artifacts/airflow/screenshots/` |
 
 ## 6. Сервис, Docker, тесты, CI
 
@@ -89,8 +89,8 @@
 | Настройки | env: `MODEL_VERSION`, `MODELS_DIR`, `LOG_PATH`, `MLFLOW_TRACKING_URI`; `.env.example`, `.env` в `.gitignore` |
 | Docker | `Dockerfile` (python:3.12-slim, non-root, HEALTHCHECK), теги `ticket-router:<commit7>` и `ticket-router:v4` |
 | Тесты | 41 тест: `test_api.py`, `test_model.py`, `test_quality_gate.py`, `test_security.py` |
-| CI | GitHub Actions: CI_LINK |
-| Smoke | локально: `artifacts/service/smoke_local_v4.log`, `smoke_after_registry_rollback_v1.log`, `smoke_local_rollback_env_v1.log`; в Docker: CI_DOCKER |
+| CI | GitHub Actions `.github/workflows/ci.yml`, зеленый прогон: https://github.com/aaannniiieee/ml-lifecycle-project/actions/runs/50546183953 — pipeline v1→v2 (блок)→v3 (блок)→v4→повтор, pytest 41/41, мониторинг, Docker build, smoke, откат; job `airflow`. Логи — `artifacts/ci/` |
+| Smoke | локально: `artifacts/service/smoke_local_v4.log`, `smoke_after_registry_rollback_v1.log`, `smoke_local_rollback_env_v1.log`; в Docker (CI): образ `ticket-router:2098f2c` = `ticket-router:v4`, `artifacts/ci/docker_smoke_v4.log` (v4, registry 2), `docker_smoke_rollback_v1.log` (`MODEL_VERSION=v1`, повторный smoke пройден), `docker_build.log` |
 
 ## 7. Эксплуатация, откат, ресурсы, безопасность
 

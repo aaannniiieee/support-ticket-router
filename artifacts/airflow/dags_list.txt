@@ -1,0 +1,4 @@
+dag_id                 | fileloc                                                                               | owners  | is_paused | bundle_name | bundle_version
+=======================+=======================================================================================+=========+===========+=============+===============
+ticket_router_pipeline | /home/runner/work/ml-lifecycle-project/ml-lifecycle-project/dags/ticket_router_dag.py | airflow | True      | dags-folder | None          
+                                                                                                                                                                   

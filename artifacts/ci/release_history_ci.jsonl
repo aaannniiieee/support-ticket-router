@@ -1,0 +1,6 @@
+{"at": "2026-12-19T22:06:30", "action": "publish", "champion": "v1", "registry_version": 1, "previous": null}
+{"at": "2026-12-19T22:06:58", "action": "publish", "champion": "v4", "registry_version": 2, "previous": "v1"}
+{"at": "2026-12-19T22:07:13", "action": "rollback", "champion": "v1", "registry_version": 1, "previous": "v4"}
+{"at": "2026-12-19T22:07:18", "action": "publish", "champion": "v4", "registry_version": 2, "previous": "v1"}
+{"at": "2026-12-19T22:11:55", "action": "publish", "champion": "v1", "registry_version": 1, "previous": null}
+{"at": "2026-12-19T22:12:16", "action": "publish", "champion": "v4", "registry_version": 2, "previous": "v1"}

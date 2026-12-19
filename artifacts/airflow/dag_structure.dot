@@ -1,0 +1,3 @@
+2026-12-19T22:14:27.220245Z [warning  ] Could not import graphviz. Rendering graph to the graphical format will not be possible. 
+You might need to install the graphviz package and necessary system packages.
+Run `pip install graphviz` to attempt to install it. [py.warnings] category=UserWarning filename=/home/runner/work/ml-lifecycle-project/ml-lifecycle-project/.venv-airflow/lib/python3.12/site-packages/airflow/cli/commands/dag_command.py lineno=342

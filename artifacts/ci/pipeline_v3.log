@@ -1,0 +1,12 @@
+[prepare] данные без изменений: train=240, holdout=60, eval=20 случаев, train_sha256=63bad3bba04a
+[train] v3: holdout macro-F1=0.346, train_rows=10, run_id=f3b02973a3fe454ebe89e543fc873a78
+[evaluate] v3: macro-F1=0.509, accuracy=0.588, invalid_rejected=100%, ошибок=7 из 17
+   x n02: ждали breakdown, получили account (0.2) - У велосипеда 1123 спущено заднее колесо, ехать невозможно
+   x n04: ждали account, получили breakdown (0.257) - Не приходит смс с кодом для входа в приложение
+   x n05: ждали other, получили payment (0.3371) - Спасибо за сервис, катались всей семьей, очень понравилось
+   x n08: ждали account, получили booking (0.3432) - Хочу поменять номер телефона в профиле
+   x n09: ждали payment, получили breakdown (0.2885) - Не проходит оплата, пишет ошибка платежа
+   x b04: ждали breakdown, получили account (0.2) - тормоза!!!
+   x b06: ждали other, получили account (0.3404) - Я забыл телефон в корзине велосипеда, его кто-нибудь находил
+[validate] v3: BLOCKED - macro_f1=0.509 хуже текущего champion v1 (0.953); macro_f1=0.509 < порога 0.8; accuracy_normal=0.444 < 0.85
+[run] v3: остановлено на validate, publish не выполнялся

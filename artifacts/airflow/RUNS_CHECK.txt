@@ -1,0 +1,11 @@
+[OK] 1_success_v4: run success
+[OK] 1_success_v4: publish success
+[OK] 2_blocked_v3: run failed
+[OK] 2_blocked_v3: validate failed
+[OK] 2_blocked_v3: publish not executed
+[OK] 3_rerun_v4: run success
+
+tasks:
+  1_success_v4: {'prepare': 'success', 'train': 'success', 'evaluate': 'success', 'validate': 'success', 'publish': 'success'}
+  2_blocked_v3: {'validate': 'failed', 'prepare': 'success', 'train': 'success', 'evaluate': 'success', 'publish': 'upstream_failed'}
+  3_rerun_v4: {'prepare': 'success', 'train': 'success', 'evaluate': 'success', 'validate': 'success', 'publish': 'success'}

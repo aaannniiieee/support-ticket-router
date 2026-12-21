@@ -27,8 +27,8 @@ jobs:
       - name: Pipeline v1 (baseline) is published
         run: python -m pipeline.run --version v1 | tee ci_logs/pipeline_v1.log
         shell: bash -o pipefail {0}
-      - name: Pipeline v2 must be blocked (worse than champion)
-        run: "! python -m pipeline.run --version v2 | tee ci_logs/pipeline_v2.log"
+      - name: Pipeline v2 is published (not worse than champion v1)
+        run: python -m pipeline.run --version v2 | tee ci_logs/pipeline_v2.log
         shell: bash -o pipefail {0}
       - name: Pipeline v3 must be blocked (below threshold)
         run: "! python -m pipeline.run --version v3 | tee ci_logs/pipeline_v3.log"

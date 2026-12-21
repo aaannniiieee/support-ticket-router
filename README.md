@@ -35,7 +35,7 @@ Airflow 3.4 работает на Linux/macOS/WSL; на Windows без WSL ег�
 ## Установка
 
 ```bash
-git clone https://github.com/aaannniiieee/ml-lifecycle-project.git && cd ml-lifecycle-project
+git clone https://github.com/aaannniiieee/support-ticket-router.git && cd support-ticket-router
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

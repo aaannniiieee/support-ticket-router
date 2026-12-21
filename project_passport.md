@@ -14,7 +14,7 @@
 
 | Компонент | Версия |
 |---|---|
-| Репозиторий | https://github.com/aaannniiieee/ml-lifecycle-project, тег `submission` |
+| Репозиторий | https://github.com/aaannniiieee/support-ticket-router, тег `submission` |
 | Код финального прогона | commit `311f0e9` (`git_dirty=False`) - записан в тег `git_commit` каждого MLflow-run и в `release.json` |
 | Окружение | Python 3.12.7, scikit-learn 1.10.0, numpy 2.5.5, pandas 3.1.2, MLflow 3.18.2, FastAPI 0.168.3 (`requirements.txt`); Airflow 3.4.1 в отдельном окружении |
 | Данные | `tickets_v1`: генератор `pipeline/datagen.py`, seed 42, 300 обращений -> train 240 / holdout 60 (стратифицированно); train sha256 `63bad3bba04a...8752`, holdout `e56562dcfda7...e38e`; на Windows и Linux (CI) хеши совпадают |
@@ -89,7 +89,7 @@
 | Настройки | env: `MODEL_VERSION`, `MODELS_DIR`, `LOG_PATH`, `MLFLOW_TRACKING_URI`; `.env.example`, `.env` в `.gitignore` |
 | Docker | `Dockerfile` (python:3.12-slim, non-root, HEALTHCHECK), теги `ticket-router:<commit7>` и `ticket-router:v4` |
 | Тесты | 41 тест: `test_api.py`, `test_model.py`, `test_quality_gate.py`, `test_security.py` |
-| CI | GitHub Actions `.github/workflows/ci.yml`, зеленый прогон: https://github.com/aaannniiieee/ml-lifecycle-project/actions/runs/50546183953 - pipeline v1->v2 (блок)->v3 (блок)->v4->повтор, pytest 41/41, мониторинг, Docker build, smoke, откат; job `airflow`. Логи - `artifacts/ci/` |
+| CI | GitHub Actions `.github/workflows/ci.yml`, зеленый прогон: https://github.com/aaannniiieee/support-ticket-router/actions/runs/50546183953 - pipeline v1->v2 (блок)->v3 (блок)->v4->повтор, pytest 41/41, мониторинг, Docker build, smoke, откат; job `airflow`. Логи - `artifacts/ci/` |
 | Smoke | локально: `artifacts/service/smoke_local_v4.log`, `smoke_after_registry_rollback_v1.log`, `smoke_local_rollback_env_v1.log`; в Docker (CI): образ `ticket-router:2098f2c` = `ticket-router:v4`, `artifacts/ci/docker_smoke_v4.log` (v4, registry 2), `docker_smoke_rollback_v1.log` (`MODEL_VERSION=v1`, повторный smoke пройден), `docker_build.log` |
 
 ## 7. Эксплуатация, откат, ресурсы, безопасность

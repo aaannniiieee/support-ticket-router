@@ -1,31 +1,26 @@
-# Support ticket router — жизненный цикл ML-модели
+# Support ticket router - жизненный цикл ML-модели
 
 Сервис по тексту обращения в поддержку велопроката определяет очередь: `payment` (оплата), `breakdown` (поломка),
 `booking` (бронь), `account` (аккаунт), `other` (другое). Возвращает категорию, уверенность, версию модели и `request_id`.
 
-- **Пользователь:** оператор первой линии поддержки. Ошибку маршрутизации он может исправить вручную, поэтому
+- Пользователь: оператор первой линии поддержки. Ошибку маршрутизации он может исправить вручную, поэтому
   важнее стабильная доля верных ответов, чем идеальная точность на каждом обращении.
-- **Путь:** **В** — scikit-learn на CPU, все локально и бесплатно. Платный API, GPU и облако не нужны.
-- **Данные:** синтетические, генерируются кодом (`pipeline/datagen.py`, seed 42). Персональных данных нет.
-- **Паспорт проекта:** [`project_passport.md`](project_passport.md). **Разбор ошибок:** [`artifacts/error_analysis.md`](artifacts/error_analysis.md).
+- Путь: В - scikit-learn на CPU, все локально и бесплатно. Платный API, GPU и облако не нужны.
+- Данные: синтетические, генерируются кодом (`pipeline/datagen.py`, seed 42). Персональных данных нет.
+- Паспорт проекта: [`project_passport.md`](project_passport.md). Разбор ошибок: [`artifacts/error_analysis.md`](artifacts/error_analysis.md).
 
 ## Архитектура
 
-```
-configs/v*.json ─┐
-configs/data.json┤  prepare ─► train ─► evaluate ─► validate ─► publish ─► artifacts/models/<v>/ + champion.json
-eval/eval_v1.jsonl┘                │          │            │  (gate)     │
-                                   └──────────┴────────────┴─────────────┴─► MLflow (runs, Registry: champion / previous)
-                                                                                         │
-                                         FastAPI (app/) ◄── MODEL_VERSION или champion ◄─┘ ─► logs/requests.jsonl ─► scripts/monitor.py
-Airflow DAG (dags/) запускает те же шаги; CI (GitHub Actions) — pipeline, тесты, Docker, smoke, откат, Airflow.
-```
+1. pipeline: prepare -> train -> evaluate -> validate (quality gate) -> publish. Входы: `configs/`, `eval/eval_v1.jsonl`.
+2. Каждый шаг пишет параметры, метрики и артефакты в MLflow; publish регистрирует модель в Registry (алиасы champion / previous) и кладет ее в `artifacts/models/<v>/`.
+3. Сервис FastAPI (`app/`) загружает версию из `MODEL_VERSION` или champion и пишет журнал запросов в `logs/requests.jsonl`, который читает `scripts/monitor.py`.
+4. Airflow DAG (`dags/`) запускает те же шаги; CI в GitHub Actions прогоняет pipeline, тесты, Docker, smoke, откат и Airflow.
 
 | Папка | Что внутри |
 |---|---|
 | `app/` | FastAPI (`main.py`), адаптер модели и проверка ввода (`model.py`), нормализация текста (`text.py`), настройки из env |
 | `pipeline/` | шаги `prepare`, `train`, `evaluate`, `validate` (quality gate), `publish`, `rollback`, `run` (все шаги) |
-| `configs/` | версии модели `v1`–`v4`, параметры данных, порог gate, пороги мониторинга |
+| `configs/` | версии модели `v1`-`v4`, параметры данных, порог gate, пороги мониторинга |
 | `eval/` | eval-набор `eval_v1.jsonl` (20 случаев) и рубрика |
 | `dags/` | Airflow DAG `ticket_router_pipeline` |
 | `tests/` | API, модель, quality gate, безопасность (41 тест) |
@@ -34,7 +29,7 @@ Airflow DAG (dags/) запускает те же шаги; CI (GitHub Actions) �
 
 ## Требования к компьютеру
 
-Python 3.12, 2 ГБ RAM, ~1 ГБ на диске (MLflow — основная часть). Docker — только для проверки контейнера.
+Python 3.12, 2 ГБ RAM, ~1 ГБ на диске (MLflow - основная часть). Docker - только для проверки контейнера.
 Airflow 3.4 работает на Linux/macOS/WSL; на Windows без WSL его можно проверить через CI (см. ниже).
 
 ## Установка
@@ -71,7 +66,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 ```
 
 Experiment `support-ticket-router`, модель в Registry `support-ticket-router` с алиасами `champion` и `previous`.
-Экспорт runs и Registry в JSON: `python scripts/export_mlflow.py` → `artifacts/mlflow/mlflow_export.json`.
+Экспорт runs и Registry в JSON: `python scripts/export_mlflow.py` -> `artifacts/mlflow/mlflow_export.json`.
 
 ## Тесты
 
@@ -95,10 +90,10 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{"te
 Ответ:
 
 ```json
-{"request_id": "5f0c…", "label": "payment", "confidence": 0.97, "model_version": "v4", "registry_version": 3, "run_id": "5e71ef93…"}
+{"request_id": "5f0c...", "label": "payment", "confidence": 0.97, "model_version": "v4", "registry_version": 3, "run_id": "5e71ef93..."}
 ```
 
-Ошибки ввода — `422` с полем `error`: `empty_text`, `no_letters`, `text_too_long` (модель не вызывается), `invalid_request` (неверная схема).
+Ошибки ввода - `422` с полем `error`: `empty_text`, `no_letters`, `text_too_long` (модель не вызывается), `invalid_request` (неверная схема).
 
 Smoke-тест: `python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4`.
 
@@ -115,8 +110,8 @@ python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1
 
 ## Откат
 
-- **Сервис:** перезапуск с `MODEL_VERSION=<предыдущая версия>` и повторный smoke-тест.
-- **Registry и версия по умолчанию:** `python -m pipeline.rollback` (на `previous`) или `python -m pipeline.rollback --to v1`.
+- Сервис: перезапуск с `MODEL_VERSION=<предыдущая версия>` и повторный smoke-тест.
+- Registry и версия по умолчанию: `python -m pipeline.rollback` (на `previous`) или `python -m pipeline.rollback --to v1`.
   Меняет алиасы `champion`/`previous` и `artifacts/models/champion.json`, пишет запись в `artifacts/service/release_history.jsonl`.
 
 ## Airflow
@@ -130,21 +125,21 @@ airflow dags trigger ticket_router_pipeline --conf '{"version": "v4"}'
 ```
 
 DAG `ticket_router_pipeline`: `prepare >> train >> evaluate >> validate >> publish`, параметр `version`, ручной запуск.
-В CI DAG запускается трижды (успех v4, блокировка v3, повтор v4); логи, состояния задач и скриншоты — в `artifacts/airflow/`.
+В CI DAG запускается трижды (успех v4, блокировка v3, повтор v4); логи, состояния задач и скриншоты - в `artifacts/airflow/`.
 
 ## CI
 
 `.github/workflows/ci.yml`, два job'а:
-1. **pipeline-tests-docker:** pipeline v1 → v2 (обязана быть заблокирована) → v3 (обязана быть заблокирована) → v4 → повтор v4;
+1. pipeline-tests-docker: pipeline v1 -> v2 (обязана быть заблокирована) -> v3 (обязана быть заблокирована) -> v4 -> повтор v4;
    pytest; мониторинг на симулированном трафике; `docker build`; smoke-тест v4; откат на v1 и повторный smoke-тест.
-2. **airflow:** Airflow standalone, три запуска DAG, проверка состояний задач, скриншоты UI.
+2. airflow: Airflow standalone, три запуска DAG, проверка состояний задач, скриншоты UI.
 
 Без платного API, ключей, GPU и скачивания больших моделей.
 
 ## Логи и мониторинг
 
-Каждый запрос — строка JSON в `logs/requests.jsonl` (и в stdout): `ts`, `request_id`, `path`, `status`, `latency_ms`,
-`model_version`, `run_id`, `label`, `confidence`, `text_len`, `text_sha256`, `error`. **Сам текст обращения не логируется.**
+Каждый запрос - строка JSON в `logs/requests.jsonl` (и в stdout): `ts`, `request_id`, `path`, `status`, `latency_ms`,
+`model_version`, `run_id`, `label`, `confidence`, `text_len`, `text_sha256`, `error`. Сам текст обращения не логируется.
 
 ```bash
 python scripts/simulate_traffic.py -n 200                 # обычный трафик (in-process)
@@ -152,7 +147,7 @@ python scripts/simulate_traffic.py -n 200 --mode drift    # дрейф: англ
 python scripts/monitor.py --log logs/requests.jsonl --out artifacts/monitoring/summary.json
 ```
 
-Пороги — `configs/monitoring.json`. Примеры: `artifacts/monitoring/summary_normal.json` (OK) и `summary_drift.json` (ALERT).
+Пороги - `configs/monitoring.json`. Примеры: `artifacts/monitoring/summary_normal.json` (OK) и `summary_drift.json` (ALERT).
 
 ## Типичные сбои
 
@@ -166,6 +161,6 @@ python scripts/monitor.py --log logs/requests.jsonl --out artifacts/monitoring/s
 
 ## Ограничения
 
-- Данные синтетические и шаблонные: holdout почти идеален, реальное качество оценивает только eval_v1 (20 случаев, одна ошибка ≈ 0.05 macro-F1).
+- Данные синтетические и шаблонные: holdout почти идеален, реальное качество оценивает только eval_v1 (20 случаев, одна ошибка ~ 0.05 macro-F1).
 - Обращения с несколькими темами (b02) маршрутизируются по самому «громкому» слову.
 - Только русский язык и транслит; английский текст получает низкую уверенность (видно в мониторинге дрейфа).

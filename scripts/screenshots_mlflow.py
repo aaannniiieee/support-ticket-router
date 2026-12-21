@@ -8,15 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH = 1600
-
-
-def close_assistant(page) -> None:
-    try:
-        if page.get_by_text("MLflow Assistant", exact=True).first.is_visible():
-            page.mouse.click(WIDTH - 37, 36)
-            page.wait_for_timeout(1000)
-    except Exception:
-        pass
+CROP = 1185
 
 
 def main() -> None:
@@ -44,15 +36,11 @@ def main() -> None:
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": WIDTH, "height": 1000})
-        page.goto(args.base, wait_until="load", timeout=60_000)
-        page.wait_for_timeout(4000)
-        close_assistant(page)
         for name, (path, height) in pages.items():
             page.set_viewport_size({"width": WIDTH, "height": height})
             page.goto(args.base + path, wait_until="load", timeout=60_000)
             page.wait_for_timeout(6000)
-            close_assistant(page)
-            page.screenshot(path=str(out / name))
+            page.screenshot(path=str(out / name), clip={"x": 0, "y": 0, "width": CROP, "height": height})
             print(f"saved {name}")
         browser.close()
 

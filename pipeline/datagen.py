@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import random
 
-DATA_VERSION = "tickets_v1"
 LABELS = ["payment", "breakdown", "booking", "account", "other"]
 
 CORES: dict[str, list[str]] = {
@@ -123,7 +122,8 @@ def generate(n_per_label: int, seed: int) -> list[dict]:
     rows = []
     for label in LABELS:
         for k in range(n_per_label):
-            core = CORES[label][k % len(CORES[label])]
-            rows.append({"id": f"{label}-{k:03d}", "text": _make_text(core, rng), "label": label})
+            core_idx = k % len(CORES[label])
+            rows.append({"id": f"{label}-{k:03d}", "core_id": f"{label}-c{core_idx:02d}",
+                         "text": _make_text(CORES[label][core_idx], rng), "label": label})
     rng.shuffle(rows)
     return rows

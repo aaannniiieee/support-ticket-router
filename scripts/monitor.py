@@ -36,6 +36,7 @@ def summarize(records: list[dict], cfg: dict) -> dict:
                        "max": round(max(latencies), 2) if latencies else 0.0},
         "label_share": {k: round(v / max(len(ok), 1), 3) for k, v in sorted(labels.items())},
         "low_confidence_share": round(len(low_conf) / max(len(ok), 1), 3),
+        "needs_review_share": round(sum(bool(r.get("needs_review")) for r in ok) / max(len(ok), 1), 3),
         "mean_text_len": round(sum(r.get("text_len", 0) for r in predict) / max(len(predict), 1), 1),
     }
     alerts = []

@@ -27,6 +27,7 @@ class PredictResponse(BaseModel):
     request_id: str
     label: str
     confidence: float
+    needs_review: bool
     model_version: str
     registry_version: int | None
     run_id: str | None
@@ -138,10 +139,12 @@ def predict(body: PredictRequest, request: Request):
         extra["error"] = str(e)
         return JSONResponse(status_code=422, content={
             "request_id": request.state.request_id, "error": str(e),
-            "detail": "текст пустой, слишком длинный или не содержит букв; модель не вызывалась",
+            "detail": f"{e.detail}; модель не вызывалась",
         })
-    extra.update(label=pred.label, confidence=pred.confidence)
+    needs_review = pred.confidence < request.app.state.settings.review_threshold
+    extra.update(label=pred.label, confidence=pred.confidence, needs_review=needs_review)
     return PredictResponse(request_id=request.state.request_id, label=pred.label,
-                           confidence=pred.confidence, model_version=clf.version,
+                           confidence=pred.confidence, needs_review=needs_review,
+                           model_version=clf.version,
                            registry_version=clf.meta.get("registry_version"),
                            run_id=clf.meta.get("run_id"))

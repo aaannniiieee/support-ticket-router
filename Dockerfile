@@ -10,7 +10,7 @@ COPY requirements-serve.txt .
 RUN pip install --no-cache-dir -r requirements-serve.txt
 
 COPY app/ app/
-COPY artifacts/models/ artifacts/models/
+COPY release/ artifacts/models/
 
 ARG GIT_COMMIT=unknown
 ENV GIT_COMMIT=${GIT_COMMIT}

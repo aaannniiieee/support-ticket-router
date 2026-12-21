@@ -14,7 +14,7 @@ DATA_DIR = ROOT / "data" / "processed"
 EVAL_PATH = ROOT / "eval" / "eval_v1.jsonl"
 EVAL_VERSION = "eval_v1"
 WORK_DIR = ROOT / "artifacts" / "work"
-MODELS_DIR = ROOT / "artifacts" / "models"
+MODELS_DIR = Path(os.getenv("MODELS_DIR", ROOT / "artifacts" / "models")).resolve()
 RUNS_EVIDENCE_DIR = ROOT / "artifacts" / "pipeline_runs"
 
 EXPERIMENT = "support-ticket-router"

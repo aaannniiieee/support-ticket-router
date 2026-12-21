@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import sys
 import time
 
@@ -9,9 +11,22 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
-from pipeline.common import (DATA_DIR, WORK_DIR, env_info, git_info, load_config, read_json,
-                             setup_mlflow, sha256_file, write_json)
+from app.model import InvalidInput, validate_input
+from pipeline.common import (DATA_DIR, EVAL_PATH, WORK_DIR, env_info, git_info, load_config,
+                             read_json, setup_mlflow, sha256_file, write_json)
 from pipeline.modeling import build_model, flat_params
+
+
+def predictions_fingerprint(model, holdout_texts) -> str:
+    texts = list(holdout_texts)
+    for line in EVAL_PATH.read_text(encoding="utf-8").splitlines():
+        try:
+            texts.append(validate_input(json.loads(line)["text"]))
+        except InvalidInput:
+            pass
+    proba = np.round(model.predict_proba(texts), 6)
+    payload = json.dumps({"classes": [str(c) for c in model.classes_], "proba": proba.tolist()})
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def main(version: str) -> dict:
@@ -37,6 +52,7 @@ def main(version: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, out / "model.joblib")
     model_sha = sha256_file(out / "model.joblib")
+    fingerprint = predictions_fingerprint(model, holdout["text"])
 
     with mlflow.start_run(run_name=f"{version}-{time.strftime('%Y%m%d-%H%M%S')}") as run:
         mlflow.log_params(flat_params(cfg))
@@ -53,6 +69,7 @@ def main(version: str) -> dict:
             "eval_version": manifest["eval_version"],
             "eval_sha256": manifest["eval_sha256"],
             "model_sha256": model_sha,
+            "predictions_sha256": fingerprint,
             "command": " ".join(sys.argv),
             **{k: str(v) for k, v in git_info().items()},
             **{f"env.{k}": v for k, v in env_info().items()},
@@ -67,11 +84,11 @@ def main(version: str) -> dict:
                                         skops_trusted_types=["app.text.normalize_batch"])
 
     run_info = {"version": version, "run_id": run.info.run_id, "model_uri": info.model_uri,
-                "model_sha256": model_sha, "holdout_macro_f1": round(holdout_f1, 4),
-                "train_rows": len(train)}
+                "model_sha256": model_sha, "predictions_sha256": fingerprint,
+                "holdout_macro_f1": round(holdout_f1, 4), "train_rows": len(train)}
     write_json(out / "run.json", run_info)
-    print(f"[train] {version}: holdout macro-F1={holdout_f1:.3f}, "
-          f"train_rows={len(train)}, run_id={run.info.run_id}")
+    print(f"[train] {version}: holdout macro-F1={holdout_f1:.3f}, train_rows={len(train)}, "
+          f"run_id={run.info.run_id}, predictions_sha256={fingerprint[:12]}")
     return run_info
 
 

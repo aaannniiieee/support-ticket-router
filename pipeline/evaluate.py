@@ -2,15 +2,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import time
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 from app.model import InvalidInput, TicketClassifier
-from pipeline.common import (EVAL_PATH, RUNS_EVIDENCE_DIR, WORK_DIR, read_json, setup_mlflow,
-                             write_json)
+from pipeline.common import EVAL_PATH, WORK_DIR, read_json, setup_mlflow, write_json
 from pipeline.datagen import LABELS
 
 SCORED_TYPES = {"normal", "boundary", "security"}
@@ -87,13 +85,9 @@ def main(version: str) -> dict:
     (out / "errors.md").write_text(errors_markdown(version, rows), encoding="utf-8", newline="\n")
     write_json(out / "metrics.json", {"version": version, "run_id": run_info["run_id"],
                                       "model_sha256": run_info["model_sha256"],
+                                      "predictions_sha256": run_info["predictions_sha256"],
                                       "holdout_macro_f1": run_info["holdout_macro_f1"],
                                       "train_rows": run_info["train_rows"], **metrics})
-
-    evidence = RUNS_EVIDENCE_DIR / version
-    evidence.mkdir(parents=True, exist_ok=True)
-    for name in ("predictions.jsonl", "confusion_matrix.csv", "metrics.json", "errors.md"):
-        shutil.copy2(out / name, evidence / name)
 
     with mlflow.start_run(run_id=run_info["run_id"]):
         mlflow.log_metrics({f"eval_{k}": v for k, v in metrics.items()})

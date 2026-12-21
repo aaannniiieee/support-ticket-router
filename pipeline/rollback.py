@@ -20,7 +20,8 @@ def main(to: str | None = None) -> dict:
     if target == champ["version"]:
         print(f"[rollback] {target} уже champion, без изменений")
         return champ
-    state = switch_champion(mlflow, target, "rollback")
+    is_rollback = target == (champ.get("previous") or {}).get("version")
+    state = switch_champion(mlflow, target, "rollback" if is_rollback else "switch")
     print(f"[rollback] champion: {champ['version']} -> {target} "
           f"(registry v{state['registry_version']}), previous = {champ['version']}")
     return state

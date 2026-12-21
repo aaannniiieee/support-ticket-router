@@ -40,6 +40,22 @@ jobs:
         run: python -m pipeline.run --version v4 | tee ci_logs/pipeline_v4_rerun.log
         shell: bash -o pipefail {0}
 
+      - name: CI models reproduce the released ones (same predictions)
+        run: |
+          python - <<'PY' | tee ci_logs/release_reproducibility.log
+          import json, sys
+          ok = True
+          for v in ('v1', 'v4'):
+              rel = json.load(open(f'release/{v}/release.json'))
+              ci = json.load(open(f'artifacts/models/{v}/release.json'))
+              same = rel['predictions_sha256'] == ci['predictions_sha256']
+              ok &= same
+              print(f"{v}: release {rel['predictions_sha256'][:12]} ci {ci['predictions_sha256'][:12]} -> {'OK' if same else 'DIFF'}")
+              print(f"{v}: model file sha256 release {rel['model_sha256'][:12]} ci {ci['model_sha256'][:12]}")
+          sys.exit(0 if ok else 1)
+          PY
+        shell: bash -o pipefail {0}
+
       - name: Tests
         run: pytest --junitxml=ci_logs/pytest.xml | tee ci_logs/pytest.log
         shell: bash -o pipefail {0}
@@ -59,13 +75,15 @@ jobs:
       - name: Docker smoke test (champion v4)
         run: |
           docker run -d --name svc -p 8000:8000 ticket-router:v4
-          python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4 | tee ci_logs/docker_smoke_v4.log
+          RUN_ID=$(python -c "import json;print(json.load(open('release/champion.json'))['run_id'])")
+          python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4 --expect-run-id $RUN_ID | tee ci_logs/docker_smoke_v4.log
         shell: bash -o pipefail {0}
 
       - name: Rollback to v1 and smoke test again
         run: |
           docker run -d --name svc_rollback -e MODEL_VERSION=v1 -p 8001:8000 ticket-router:v4
-          python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1 | tee ci_logs/docker_smoke_rollback_v1.log
+          RUN_ID=$(python -c "import json;print(json.load(open('release/v1/release.json'))['run_id'])")
+          python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1 --expect-run-id $RUN_ID | tee ci_logs/docker_smoke_rollback_v1.log
           docker logs svc > ci_logs/docker_svc_v4.log 2>&1
           docker logs svc_rollback > ci_logs/docker_svc_rollback_v1.log 2>&1
         shell: bash -o pipefail {0}
@@ -76,8 +94,8 @@ jobs:
           name: ci-evidence
           path: |
             ci_logs/
-            artifacts/pipeline_runs/
-            artifacts/service/release_history.jsonl
+            artifacts/work/
+            artifacts/models/release_history.jsonl
 
   airflow:
     timeout-minutes: 45
@@ -105,7 +123,7 @@ jobs:
           python -m venv .venv-airflow
           .venv-airflow/bin/pip install -q "apache-airflow==${AIRFLOW_VERSION}" \
             --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-3.12.txt"
-          .venv-airflow/bin/pip install -q playwright
+          .venv-airflow/bin/pip install -q playwright==1.66.1
           .venv-airflow/bin/python -m playwright install --with-deps chromium
           echo "$GITHUB_WORKSPACE/.venv-airflow/bin" >> "$GITHUB_PATH"
       - name: Start Airflow standalone

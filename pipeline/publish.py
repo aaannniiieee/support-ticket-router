@@ -6,11 +6,11 @@ import shutil
 import sys
 import time
 
-from pipeline.common import (DATA_DIR, MODELS_DIR, REGISTERED_MODEL, ROOT, WORK_DIR, git_info,
+from pipeline.common import (DATA_DIR, MODELS_DIR, REGISTERED_MODEL, WORK_DIR, git_info,
                              read_json, setup_mlflow, sha256_file, write_json)
 
 CHAMPION_FILE = MODELS_DIR / "champion.json"
-HISTORY_FILE = ROOT / "artifacts" / "service" / "release_history.jsonl"
+HISTORY_FILE = MODELS_DIR / "release_history.jsonl"
 
 
 class PublishRefused(Exception):
@@ -19,6 +19,16 @@ class PublishRefused(Exception):
 
 def current_champion() -> dict | None:
     return read_json(CHAMPION_FILE) if CHAMPION_FILE.exists() else None
+
+
+def decide(existing_release: dict | None, model_sha: str, champion: dict | None) -> str:
+    if existing_release is None:
+        return "release"
+    if existing_release["model_sha256"] != model_sha:
+        return "refuse"
+    if champion is None:
+        return "make_champion"
+    return "noop"
 
 
 def switch_champion(mlflow, version: str, action: str) -> dict:
@@ -36,7 +46,6 @@ def switch_champion(mlflow, version: str, action: str) -> dict:
              "run_id": release["run_id"], "previous": previous,
              "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     write_json(CHAMPION_FILE, state)
-    HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(HISTORY_FILE, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"at": state["updated_at"], "action": action, "champion": version,
                             "registry_version": release["registry_version"],
@@ -61,22 +70,26 @@ def main(version: str) -> dict:
         raise PublishRefused(f"[publish] {version}: модель изменилась после validate, повторите evaluate и validate")
 
     dest = MODELS_DIR / version
-    if (dest / "release.json").exists():
-        release = read_json(dest / "release.json")
-        if release["model_sha256"] != model_sha:
-            raise PublishRefused(f"[publish] {version} уже выпущена с другой моделью. "
-                                 "Выпущенные версии не перезаписываются, заведите новую версию.")
-        champ = current_champion()
-        if not champ or champ["version"] != version:
-            switch_champion(mlflow, version, "publish")
-        print(f"[publish] {version}: уже выпущена (registry v{release['registry_version']}), без изменений")
-        return release
+    existing = read_json(dest / "release.json") if (dest / "release.json").exists() else None
+    champion = current_champion()
+    action = decide(existing, model_sha, champion)
+    if action == "refuse":
+        raise PublishRefused(f"[publish] {version} уже выпущена с другой моделью. "
+                             "Выпущенные версии не перезаписываются, заведите новую версию.")
+    if action == "noop":
+        print(f"[publish] {version}: уже выпущена (registry v{existing['registry_version']}), "
+              f"ничего не меняю; champion = {champion['version']}")
+        return existing
+    if action == "make_champion":
+        switch_champion(mlflow, version, "publish")
+        print(f"[publish] {version}: уже выпущена, champion не был задан, теперь champion = {version}")
+        return existing
 
     mv = mlflow.register_model(run_info["model_uri"], REGISTERED_MODEL)
     client = mlflow.MlflowClient()
-    client.set_model_version_tag(REGISTERED_MODEL, mv.version, "release", version)
-    client.set_model_version_tag(REGISTERED_MODEL, mv.version, "run_id", run_info["run_id"])
-    client.set_model_version_tag(REGISTERED_MODEL, mv.version, "model_sha256", model_sha)
+    for key, value in (("release", version), ("run_id", run_info["run_id"]),
+                       ("model_sha256", model_sha), ("predictions_sha256", run_info["predictions_sha256"])):
+        client.set_model_version_tag(REGISTERED_MODEL, mv.version, key, value)
 
     manifest = read_json(DATA_DIR / "manifest.json")
     release = {
@@ -86,6 +99,7 @@ def main(version: str) -> dict:
         "run_id": run_info["run_id"],
         "model_uri": run_info["model_uri"],
         "model_sha256": model_sha,
+        "predictions_sha256": run_info["predictions_sha256"],
         "data_version": manifest["data_version"],
         "train_sha256": manifest["train_sha256"],
         "eval_version": manifest["eval_version"],
@@ -102,8 +116,9 @@ def main(version: str) -> dict:
     write_json(tmp / "release.json", release)
     tmp.rename(dest)
 
-    switch_champion(mlflow, version, "publish")
-    print(f"[publish] {version}: выпущена как {REGISTERED_MODEL} v{mv.version}, alias champion")
+    state = switch_champion(mlflow, version, "publish")
+    print(f"[publish] {version}: выпущена как {REGISTERED_MODEL} v{mv.version}, champion = {version}, "
+          f"previous = {state['previous']['version'] if state['previous'] else '-'}")
     return release
 
 

@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 
-from pipeline.common import (CONFIG_DIR, MODELS_DIR, RUNS_EVIDENCE_DIR, WORK_DIR, read_json,
-                             setup_mlflow, write_json)
+from pipeline.common import CONFIG_DIR, MODELS_DIR, WORK_DIR, read_json, setup_mlflow, write_json
 
 
 class GateBlocked(Exception):
@@ -58,11 +56,9 @@ def main(version: str) -> dict:
             "metric": gate_cfg["metric"], "threshold": gate_cfg["threshold"],
             "value": metrics[gate_cfg["metric"]], "gate_config": gate_cfg,
             "compared_to_champion": {"version": champion[0], "value": champion[1]} if champion else None,
-            "run_id": metrics["run_id"], "model_sha256": metrics["model_sha256"]}
+            "run_id": metrics["run_id"], "model_sha256": metrics["model_sha256"],
+            "predictions_sha256": metrics["predictions_sha256"]}
     write_json(out / "gate.json", gate)
-    evidence = RUNS_EVIDENCE_DIR / version
-    evidence.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(out / "gate.json", evidence / "gate.json")
     with mlflow.start_run(run_id=metrics["run_id"]):
         mlflow.set_tag("quality_gate", "passed" if passed else "blocked")
         mlflow.log_metric("gate_threshold", gate_cfg["threshold"])

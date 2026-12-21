@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import random
 
 import pandas as pd
 
@@ -27,13 +28,22 @@ def check_eval() -> int:
     return len(ids)
 
 
+def split_by_core(df: pd.DataFrame, cores_per_label: int, seed: int) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    rng = random.Random(seed)
+    holdout_cores = []
+    for label in LABELS:
+        cores = sorted(df.loc[df["label"] == label, "core_id"].unique())
+        holdout_cores += sorted(rng.sample(cores, cores_per_label))
+    is_holdout = df["core_id"].isin(holdout_cores)
+    train, holdout = df[~is_holdout], df[is_holdout]
+    assert not set(train["core_id"]) & set(holdout["core_id"]), "исходная фраза попала и в train, и в holdout"
+    return train, holdout, holdout_cores
+
+
 def main() -> dict:
     cfg = read_json(CONFIG_DIR / "data.json")
     df = pd.DataFrame(generate(cfg["n_per_label"], cfg["seed"]))
-
-    holdout = df.groupby("label", group_keys=False).sample(
-        frac=cfg["holdout_fraction"], random_state=cfg["seed"])
-    train = df.drop(holdout.index)
+    train, holdout, holdout_cores = split_by_core(df, cfg["holdout_cores_per_label"], cfg["seed"])
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     for name, part in (("train", train), ("holdout", holdout)):
@@ -44,6 +54,8 @@ def main() -> dict:
         "seed": cfg["seed"],
         "train_rows": len(train),
         "holdout_rows": len(holdout),
+        "split": "by_core",
+        "holdout_cores": holdout_cores,
         "train_sha256": sha256_file(DATA_DIR / "train.csv"),
         "holdout_sha256": sha256_file(DATA_DIR / "holdout.csv"),
         "eval_version": EVAL_VERSION,

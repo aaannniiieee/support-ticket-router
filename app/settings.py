@@ -13,6 +13,7 @@ class Settings:
     models_dir: Path
     model_version: str | None
     log_path: Path
+    review_threshold: float = 0.5
     max_body_chars: int = 10_000
 
 
@@ -21,6 +22,7 @@ def get_settings() -> Settings:
         models_dir=Path(os.getenv("MODELS_DIR", ROOT / "artifacts" / "models")),
         model_version=os.getenv("MODEL_VERSION") or None,
         log_path=Path(os.getenv("LOG_PATH", ROOT / "logs" / "requests.jsonl")),
+        review_threshold=float(os.getenv("REVIEW_THRESHOLD", "0.5")),
     )
 
 

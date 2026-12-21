@@ -1,6 +1,10 @@
 {
-  "data_version": "tickets_v1",
+  "data_version": "tickets_v2",
   "seed": 42,
   "n_per_label": 60,
-  "holdout_fraction": 0.2
+  "holdout_cores_per_label": 3,
+  "changes": [
+    "tickets_v1: holdout выбирался случайно по строкам, варианты одной исходной фразы попадали и в train, и в holdout.",
+    "tickets_v2: holdout выбирается по исходным фразам (по 3 фразы каждого класса целиком), пересечений с train нет."
+  ]
 }

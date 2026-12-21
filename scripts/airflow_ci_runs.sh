@@ -44,7 +44,7 @@ $AF tasks list "$DAG" > "$OUT/dag_tasks.txt"
 $AF dags show "$DAG" > "$OUT/dag_structure.dot" 2>/dev/null || true
 mkdir -p "$OUT/task_logs"
 cp -r "$AIRFLOW_HOME/logs/dag_id=$DAG/." "$OUT/task_logs/" 2>/dev/null || true
-cp artifacts/service/release_history.jsonl "$OUT/release_history_airflow.jsonl" 2>/dev/null || true
+cp artifacts/models/release_history.jsonl "$OUT/release_history_airflow.jsonl" 2>/dev/null || true
 
 python3 - "$OUT" <<'PY'
 import json, sys

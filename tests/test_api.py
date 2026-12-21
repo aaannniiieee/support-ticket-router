@@ -27,6 +27,20 @@ def test_predict_ok(client):
     assert 0 < body["confidence"] <= 1
     assert body["model_version"] == "v4"
     assert body["request_id"] == r.headers["x-request-id"]
+    assert body["needs_review"] == (body["confidence"] < 0.5)
+
+
+def test_low_confidence_goes_to_review(client):
+    r = client.post("/predict", json={"text": "qwerty asdf zxcv"})
+    body = r.json()
+    assert r.status_code == 200
+    assert body["confidence"] < 0.5 and body["needs_review"] is True
+
+
+def test_reject_details_differ(client):
+    details = {client.post("/predict", json={"text": t}).json()["detail"]
+               for t in ("   ", "!!!", "а" * 1001)}
+    assert len(details) == 3
 
 
 def test_request_id_is_propagated(client):

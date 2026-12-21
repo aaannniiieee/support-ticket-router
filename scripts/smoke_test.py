@@ -25,6 +25,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--url", default="http://localhost:8000")
     p.add_argument("--expect-version")
+    p.add_argument("--expect-run-id")
     p.add_argument("--wait", type=float, default=30)
     args = p.parse_args()
     client = httpx.Client(base_url=args.url, timeout=10)
@@ -38,6 +39,8 @@ def main() -> int:
     if args.expect_version:
         checks.append((f"версия = {args.expect_version}", version["model_version"] == args.expect_version,
                        version["model_version"]))
+    if args.expect_run_id:
+        checks.append((f"run_id = {args.expect_run_id}", version["run_id"] == args.expect_run_id, version["run_id"]))
     ok = client.post("/predict", json={"text": "Списали деньги дважды за одну поездку"})
     body = ok.json()
     checks.append(("POST /predict -> 200 и request_id", ok.status_code == 200 and bool(body.get("request_id")), body))

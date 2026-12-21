@@ -19,3 +19,4 @@ data
 tests
 dags
 eval
+artifacts/models

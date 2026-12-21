@@ -8,9 +8,17 @@ import joblib
 
 MAX_TEXT_LEN = 1000
 
+REJECT_DETAILS = {
+    "empty_text": "текст пустой или состоит только из пробелов",
+    "text_too_long": f"текст длиннее {MAX_TEXT_LEN} символов",
+    "no_letters": "в тексте нет ни одной буквы",
+}
+
 
 class InvalidInput(ValueError):
-    pass
+    @property
+    def detail(self) -> str:
+        return REJECT_DETAILS.get(str(self), str(self))
 
 
 def validate_input(text: str | None) -> str:

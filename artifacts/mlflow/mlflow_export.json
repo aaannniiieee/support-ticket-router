@@ -1,0 +1,369 @@
+{
+  "experiment": {
+    "name": "support-ticket-router",
+    "id": "1",
+    "tracking_uri": "sqlite:///mlflow.db"
+  },
+  "runs": [
+    {
+      "run_id": "3e9ba9cb0060449ca35afdb399f56d2b",
+      "run_name": "v1-20261221-185256",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "word",
+        "features.kind": "count",
+        "features.lowercase": "True",
+        "features.ngram_range": "[1, 1]",
+        "model.alpha": "1.0",
+        "model.kind": "multinomial_nb",
+        "preprocessing": "none",
+        "seed": "42",
+        "train_fraction": "1.0",
+        "version": "v1"
+      },
+      "metrics": {
+        "eval_accuracy": 0.8235,
+        "eval_accuracy_boundary": 0.7143,
+        "eval_accuracy_normal": 0.8889,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.413,
+        "eval_latency_ms_mean": 0.2106,
+        "eval_macro_f1": 0.8214,
+        "eval_n_errors": 3.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.4636,
+        "model_size_kb": 31.1387,
+        "train_rows": 229.0,
+        "train_seconds": 0.0358
+      },
+      "tags": {
+        "model_version": "v1",
+        "quality_gate": "passed",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "a27f8203d3092e40a87035b9e7bf5dd25e84f01a0c465237203aac4d5962c96b",
+        "preprocessing_version": "none",
+        "features_version": "count-word-11",
+        "model_sha256": "9c9718b5604698fd2d59d6a54dca13add95b6306d91f913b1566ca40538d1246",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v1"
+      }
+    },
+    {
+      "run_id": "e8c5bd30b9b84dcea588bbd7ecfdc411",
+      "run_name": "v2-20261221-185305",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "char_wb",
+        "features.kind": "tfidf",
+        "features.lowercase": "True",
+        "features.ngram_range": "[2, 5]",
+        "features.sublinear_tf": "True",
+        "model.C": "10.0",
+        "model.class_weight": "balanced",
+        "model.kind": "logreg",
+        "model.max_iter": "2000",
+        "preprocessing": "none",
+        "seed": "42",
+        "train_fraction": "1.0",
+        "version": "v2"
+      },
+      "metrics": {
+        "eval_accuracy": 0.8235,
+        "eval_accuracy_boundary": 0.7143,
+        "eval_accuracy_normal": 0.8889,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.664,
+        "eval_latency_ms_mean": 0.4128,
+        "eval_macro_f1": 0.8214,
+        "eval_n_errors": 3.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.5868,
+        "model_size_kb": 252.1533,
+        "train_rows": 229.0,
+        "train_seconds": 0.1029
+      },
+      "tags": {
+        "model_version": "v2",
+        "quality_gate": "passed",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "2a18abfae873c74473bef12a5f751c9fa2c20cca2b4bd2e72db1c63c615927ed",
+        "preprocessing_version": "none",
+        "features_version": "tfidf-char_wb-25",
+        "model_sha256": "8ada25fea4b3eb4e07ea6f8b289a07b7ae1f3511ee6a80534495af30b17674f1",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v2"
+      }
+    },
+    {
+      "run_id": "33ec02c2487d42a6a63af4f53bd6bfe2",
+      "run_name": "v3-20261221-185313",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "word",
+        "features.kind": "count",
+        "features.lowercase": "True",
+        "features.ngram_range": "[1, 1]",
+        "model.alpha": "1.0",
+        "model.kind": "multinomial_nb",
+        "preprocessing": "none",
+        "seed": "42",
+        "train_fraction": "0.05",
+        "version": "v3"
+      },
+      "metrics": {
+        "eval_accuracy": 0.4118,
+        "eval_accuracy_boundary": 0.4286,
+        "eval_accuracy_normal": 0.3333,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.411,
+        "eval_latency_ms_mean": 0.2124,
+        "eval_macro_f1": 0.4111,
+        "eval_n_errors": 10.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.2783,
+        "model_size_kb": 7.8145,
+        "train_rows": 10.0,
+        "train_seconds": 0.0338
+      },
+      "tags": {
+        "model_version": "v3",
+        "quality_gate": "blocked",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "aa133b5abe70f3cb24b2968af66b17d51768ac7a0c2fd2e068d45103df5a7946",
+        "preprocessing_version": "none",
+        "features_version": "count-word-11",
+        "model_sha256": "6b8e40ee840ae31e85bd9cc0d8a0c0a95b6569047bd569646961faba27bea201",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v3"
+      }
+    },
+    {
+      "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f",
+      "run_name": "v4-20261221-185322",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "char_wb",
+        "features.kind": "tfidf",
+        "features.lowercase": "True",
+        "features.ngram_range": "[2, 5]",
+        "features.sublinear_tf": "True",
+        "model.C": "10.0",
+        "model.class_weight": "balanced",
+        "model.kind": "logreg",
+        "model.max_iter": "2000",
+        "preprocessing": "translit_v1",
+        "seed": "42",
+        "train_fraction": "1.0",
+        "version": "v4"
+      },
+      "metrics": {
+        "eval_accuracy": 0.8824,
+        "eval_accuracy_boundary": 0.8571,
+        "eval_accuracy_normal": 0.8889,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.726,
+        "eval_latency_ms_mean": 0.4457,
+        "eval_macro_f1": 0.8714,
+        "eval_n_errors": 2.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.5868,
+        "model_size_kb": 252.4033,
+        "train_rows": 229.0,
+        "train_seconds": 0.1063
+      },
+      "tags": {
+        "model_version": "v4",
+        "quality_gate": "passed",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "03e825363dc4333aab5e9203c3fe26725e9b5f4c51c56a9a343b784daefb201d",
+        "preprocessing_version": "translit_v1",
+        "features_version": "tfidf-char_wb-25",
+        "model_sha256": "fee5763b0b14868b7c9afe1b92be5ecf57369bc26dda02b156479c9a1b8a58cb",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v4"
+      }
+    },
+    {
+      "run_id": "31eefd12b1b14cea8a15f042d58c47a3",
+      "run_name": "v4-20261221-185343",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "char_wb",
+        "features.kind": "tfidf",
+        "features.lowercase": "True",
+        "features.ngram_range": "[2, 5]",
+        "features.sublinear_tf": "True",
+        "model.C": "10.0",
+        "model.class_weight": "balanced",
+        "model.kind": "logreg",
+        "model.max_iter": "2000",
+        "preprocessing": "translit_v1",
+        "seed": "42",
+        "train_fraction": "1.0",
+        "version": "v4"
+      },
+      "metrics": {
+        "eval_accuracy": 0.8824,
+        "eval_accuracy_boundary": 0.8571,
+        "eval_accuracy_normal": 0.8889,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.78,
+        "eval_latency_ms_mean": 0.4719,
+        "eval_macro_f1": 0.8714,
+        "eval_n_errors": 2.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.5868,
+        "model_size_kb": 252.4033,
+        "train_rows": 229.0,
+        "train_seconds": 0.1063
+      },
+      "tags": {
+        "model_version": "v4",
+        "quality_gate": "passed",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "03e825363dc4333aab5e9203c3fe26725e9b5f4c51c56a9a343b784daefb201d",
+        "preprocessing_version": "translit_v1",
+        "features_version": "tfidf-char_wb-25",
+        "model_sha256": "fee5763b0b14868b7c9afe1b92be5ecf57369bc26dda02b156479c9a1b8a58cb",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v4"
+      }
+    },
+    {
+      "run_id": "31f437b8881b4ed68e30ebfe1c7b388b",
+      "run_name": "v1-20261221-185351",
+      "status": "FINISHED",
+      "params": {
+        "features.analyzer": "word",
+        "features.kind": "count",
+        "features.lowercase": "True",
+        "features.ngram_range": "[1, 1]",
+        "model.alpha": "1.0",
+        "model.kind": "multinomial_nb",
+        "preprocessing": "none",
+        "seed": "42",
+        "train_fraction": "1.0",
+        "version": "v1"
+      },
+      "metrics": {
+        "eval_accuracy": 0.8235,
+        "eval_accuracy_boundary": 0.7143,
+        "eval_accuracy_normal": 0.8889,
+        "eval_accuracy_security": 1.0,
+        "eval_invalid_rejected_rate": 1.0,
+        "eval_latency_ms_max": 0.405,
+        "eval_latency_ms_mean": 0.2234,
+        "eval_macro_f1": 0.8214,
+        "eval_n_errors": 3.0,
+        "eval_n_invalid": 3.0,
+        "eval_n_scored": 17.0,
+        "gate_threshold": 0.8,
+        "holdout_macro_f1": 0.4636,
+        "model_size_kb": 31.1387,
+        "train_rows": 229.0,
+        "train_seconds": 0.0356
+      },
+      "tags": {
+        "model_version": "v1",
+        "quality_gate": "blocked",
+        "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+        "git_dirty": "False",
+        "data_version": "tickets_v2",
+        "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+        "eval_version": "eval_v1",
+        "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+        "config_sha256": "a27f8203d3092e40a87035b9e7bf5dd25e84f01a0c465237203aac4d5962c96b",
+        "preprocessing_version": "none",
+        "features_version": "count-word-11",
+        "model_sha256": "afcc89a44c1aa327ec641d716a6e943698ed0443a229edc07bbaba689465c7ba",
+        "env.python": "3.12.7",
+        "env.sklearn": "1.10.0",
+        "command": "C:\\Users\\User\\HSE\\ML Lifecycle\\project\\pipeline\\run.py --version v1"
+      }
+    }
+  ],
+  "registry": {
+    "name": "support-ticket-router",
+    "aliases": {
+      "champion": 3,
+      "previous": 2
+    },
+    "versions": [
+      {
+        "version": 1,
+        "run_id": "3e9ba9cb0060449ca35afdb399f56d2b",
+        "tags": {
+          "release": "v1",
+          "run_id": "3e9ba9cb0060449ca35afdb399f56d2b",
+          "model_sha256": "9c9718b5604698fd2d59d6a54dca13add95b6306d91f913b1566ca40538d1246",
+          "predictions_sha256": "36ee6d6356b431ce416655936a8dfe6910788a3030f8338470a6f8747151a98a"
+        }
+      },
+      {
+        "version": 2,
+        "run_id": "e8c5bd30b9b84dcea588bbd7ecfdc411",
+        "tags": {
+          "release": "v2",
+          "run_id": "e8c5bd30b9b84dcea588bbd7ecfdc411",
+          "model_sha256": "8ada25fea4b3eb4e07ea6f8b289a07b7ae1f3511ee6a80534495af30b17674f1",
+          "predictions_sha256": "754230d5c9340419cbba1d67e1d17a8008e515eb6f1e4a618ab027a5f1aea84a"
+        }
+      },
+      {
+        "version": 3,
+        "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f",
+        "tags": {
+          "release": "v4",
+          "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f",
+          "model_sha256": "fee5763b0b14868b7c9afe1b92be5ecf57369bc26dda02b156479c9a1b8a58cb",
+          "predictions_sha256": "4157563adb7d1dc4fdd726773610ff486005b86bf9a1773901d670f5ae522eb1"
+        }
+      }
+    ]
+  }
+}

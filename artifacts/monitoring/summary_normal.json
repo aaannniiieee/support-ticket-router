@@ -1,0 +1,36 @@
+{
+  "requests_total": 205,
+  "predict_requests": 202,
+  "model_versions": {
+    "v4": 202
+  },
+  "status_codes": {
+    "200": 192,
+    "422": 10
+  },
+  "error_rate": 0.0,
+  "reject_rate": 0.0495,
+  "reject_reasons": {
+    "empty_text": 6,
+    "text_too_long": 3,
+    "no_letters": 1
+  },
+  "latency_ms": {
+    "p50": 0.98,
+    "p95": 1.25,
+    "max": 9.5
+  },
+  "label_share": {
+    "account": 0.188,
+    "booking": 0.203,
+    "breakdown": 0.203,
+    "other": 0.141,
+    "payment": 0.266
+  },
+  "low_confidence_share": 0.203,
+  "needs_review_share": 0.203,
+  "mean_text_len": 83.7,
+  "status": "OK",
+  "alerts": [],
+  "action": "действий не требуется"
+}

@@ -1,0 +1,5 @@
+[prepare] данные без изменений: train=229, holdout=71, eval=20 случаев, train_sha256=dd434622731c
+[train] v1: holdout macro-F1=0.464, train_rows=229, run_id=31f437b8881b4ed68e30ebfe1c7b388b, predictions_sha256=36ee6d6356b4
+[evaluate] v1: macro-F1=0.821, accuracy=0.824, invalid_rejected=100%, ошибок=3 из 17
+[validate] v1: BLOCKED - macro_f1=0.821 хуже текущего champion v4 (0.871)
+[run] v1: остановлено на validate, publish не выполнялся

@@ -1,0 +1,2 @@
+[rollback] champion: v4 -> v2 (registry v2), previous = v4
+[rollback] champion: v2 -> v4 (registry v3), previous = v2

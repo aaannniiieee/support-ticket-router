@@ -1,0 +1,18 @@
+{
+  "version": "v2",
+  "registry_name": "support-ticket-router",
+  "registry_version": 2,
+  "run_id": "e8c5bd30b9b84dcea588bbd7ecfdc411",
+  "model_uri": "models:/m-c349cc21dd5d4dd4b1e09fba3bbb63ef",
+  "model_sha256": "8ada25fea4b3eb4e07ea6f8b289a07b7ae1f3511ee6a80534495af30b17674f1",
+  "predictions_sha256": "754230d5c9340419cbba1d67e1d17a8008e515eb6f1e4a618ab027a5f1aea84a",
+  "data_version": "tickets_v2",
+  "train_sha256": "dd434622731c755cf43e33a4f228cdc5904320649b4ff76a522159b630f016c3",
+  "eval_version": "eval_v1",
+  "eval_sha256": "059033d92edc3918ea5df7780e7e7567725d0b4e09c86022a054c612689e1ead",
+  "macro_f1": 0.8214,
+  "gate_threshold": 0.8,
+  "published_at": "2026-12-21T18:53:10",
+  "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012",
+  "git_dirty": false
+}

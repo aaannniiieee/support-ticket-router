@@ -1,11 +1,12 @@
 # Support ticket router - жизненный цикл ML-модели
 
 Сервис по тексту обращения в поддержку велопроката определяет очередь: `payment` (оплата), `breakdown` (поломка),
-`booking` (бронь), `account` (аккаунт), `other` (другое). Возвращает категорию, уверенность, версию модели и `request_id`.
+`booking` (бронь), `account` (аккаунт), `other` (другое). Возвращает категорию, уверенность, признак ручной проверки,
+версию модели и `request_id`.
 
-- Пользователь: оператор первой линии поддержки. Ошибку маршрутизации он может исправить вручную, поэтому
-  важнее стабильная доля верных ответов, чем идеальная точность на каждом обращении.
-- Путь: В - scikit-learn на CPU, все локально и бесплатно. Платный API, GPU и облако не нужны.
+- Пользователь: оператор первой линии поддержки. Ошибку маршрутизации он может исправить вручную, а обращения
+  с низкой уверенностью (`needs_review: true`) разбирает сам.
+- Путь: В - scikit-learn на CPU, все локально и бесплатно.
 - Данные: синтетические, генерируются кодом (`pipeline/datagen.py`, seed 42). Персональных данных нет.
 - Паспорт проекта: [`project_passport.md`](project_passport.md). Разбор ошибок: [`artifacts/error_analysis.md`](artifacts/error_analysis.md).
 
@@ -13,24 +14,26 @@
 
 1. pipeline: prepare -> train -> evaluate -> validate (quality gate) -> publish. Входы: `configs/`, `eval/eval_v1.jsonl`.
 2. Каждый шаг пишет параметры, метрики и артефакты в MLflow; publish регистрирует модель в Registry (алиасы champion / previous) и кладет ее в `artifacts/models/<v>/`.
-3. Сервис FastAPI (`app/`) загружает версию из `MODEL_VERSION` или champion и пишет журнал запросов в `logs/requests.jsonl`, который читает `scripts/monitor.py`.
-4. Airflow DAG (`dags/`) запускает те же шаги; CI в GitHub Actions прогоняет pipeline, тесты, Docker, smoke, откат и Airflow.
+3. `scripts/collect_release.py` переносит выпущенные модели (champion и previous) в папку `release/` и результаты прогонов в `artifacts/pipeline_runs/`. Из `release/` собирается Docker-образ.
+4. Сервис FastAPI (`app/`) загружает версию из `MODEL_VERSION` или champion и пишет журнал запросов, который читает `scripts/monitor.py`.
+5. Airflow DAG (`dags/`) запускает те же шаги; CI в GitHub Actions прогоняет pipeline, тесты, Docker, smoke, откат и Airflow.
 
 | Папка | Что внутри |
 |---|---|
-| `app/` | FastAPI (`main.py`), адаптер модели и проверка ввода (`model.py`), нормализация текста (`text.py`), настройки из env |
-| `pipeline/` | шаги `prepare`, `train`, `evaluate`, `validate` (quality gate), `publish`, `rollback`, `run` (все шаги) |
-| `configs/` | версии модели `v1`-`v4`, параметры данных, порог gate, пороги мониторинга |
-| `eval/` | eval-набор `eval_v1.jsonl` (20 случаев) и рубрика |
+| `app/` | FastAPI (`main.py`), модель и проверка ввода (`model.py`), нормализация текста (`text.py`), настройки (`settings.py`) |
+| `pipeline/` | шаги `prepare`, `train`, `evaluate`, `validate`, `publish`, `rollback`, `run` |
+| `configs/` | версии модели `v1`-`v4`, данные, порог gate, пороги мониторинга |
+| `eval/` | eval-набор `eval_v1.jsonl` и рубрика |
+| `release/` | выпущенные модели v4 (champion) и v2 (previous) с `release.json` |
 | `dags/` | Airflow DAG `ticket_router_pipeline` |
-| `tests/` | API, модель, quality gate, безопасность (41 тест) |
-| `scripts/` | smoke-тест, симуляция трафика, мониторинг, экспорт MLflow, скриншоты |
-| `artifacts/` | доказательства: `pipeline_runs/` (метрики и gate каждой версии), `service/` (smoke, откат, журнал запросов), `monitoring/`, `airflow/` (запуски DAG, логи, скриншоты), `ci/` (логи CI: Docker, smoke, pytest), `mlflow/`, `screenshots/` |
+| `tests/` | API, модель, gate, pipeline, безопасность |
+| `scripts/` | smoke-тест, трафик, мониторинг, сбор релиза, экспорт MLflow |
+| `artifacts/` | `pipeline_runs/`, `service/`, `monitoring/`, `airflow/`, `ci/`, `mlflow/`, `screenshots/`, `error_analysis.md` |
 
-## Требования к компьютеру
+## Требования
 
-Python 3.12, 2 ГБ RAM, ~1 ГБ на диске (MLflow - основная часть). Docker - только для проверки контейнера.
-Airflow 3.4 работает на Linux/macOS/WSL; на Windows без WSL его можно проверить через CI (см. ниже).
+Python 3.12, около 1 ГБ на диске (в основном MLflow). Docker нужен только для контейнера.
+Airflow 3.4 работает на Linux/macOS/WSL, на Windows без WSL его можно проверить через CI.
 
 ## Установка
 
@@ -39,25 +42,26 @@ git clone https://github.com/aaannniiieee/support-ticket-router.git && cd suppor
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                 # Windows: copy .env.example .env
 ```
 
-Скачивать ничего не нужно: данные генерируются шагом `prepare`, модель обучается за секунды.
+Настройки читаются из переменных окружения, их список с значениями по умолчанию - в `.env.example`.
+Секретов проекту не нужно. Данные генерируются шагом `prepare`, модель обучается за секунды.
 
 ## Pipeline и eval
 
 ```bash
-python -m pipeline.run --version v1   # baseline: выпускается, становится champion
-python -m pipeline.run --version v2   # кандидат: заблокирован (хуже champion), код выхода 1
-python -m pipeline.run --version v3   # плохая версия: заблокирована порогом, код выхода 1
-python -m pipeline.run --version v4   # улучшенный кандидат: выпускается, champion = v4, previous = v1
+python -m pipeline.run --version v1   # baseline: выпускается, champion = v1
+python -m pipeline.run --version v2   # кандидат: выпускается (не хуже v1), champion = v2
+python -m pipeline.run --version v3   # плохая версия: заблокирована, код выхода 1
+python -m pipeline.run --version v4   # выпускается, champion = v4, previous = v2
 ```
 
-Шаги по отдельности: `python -m pipeline.prepare`, `python -m pipeline.train --version v4`,
-`python -m pipeline.evaluate --version v4`, `python -m pipeline.validate --version v4`, `python -m pipeline.publish --version v4`.
+Шаги по отдельности: `python -m pipeline.prepare`, `python -m pipeline.train --version v4`, `python -m pipeline.evaluate --version v4`,
+`python -m pipeline.validate --version v4`, `python -m pipeline.publish --version v4`.
 
-Результаты: `artifacts/pipeline_runs/<версия>/` (`metrics.json`, `gate.json`, `predictions.jsonl`, `confusion_matrix.csv`, `errors.md`).
-Повторный запуск с теми же входами дает ту же модель (тот же sha256), `publish` отвечает «уже выпущена, без изменений».
+Все результаты прогона пишутся в `data/processed/`, `artifacts/work/`, `artifacts/models/` и `mlflow.db`, они не в git,
+поэтому повторный прогон не меняет файлы репозитория. Повторный запуск уже выпущенной версии ничего не меняет в выпуске.
+Чтобы обновить релиз и доказательства в репозитории: `python scripts/collect_release.py`.
 
 ## MLflow
 
@@ -65,8 +69,7 @@ python -m pipeline.run --version v4   # улучшенный кандидат: �
 mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 ```
 
-Experiment `support-ticket-router`, модель в Registry `support-ticket-router` с алиасами `champion` и `previous`.
-Экспорт runs и Registry в JSON: `python scripts/export_mlflow.py` -> `artifacts/mlflow/mlflow_export.json`.
+Experiment и модель в Registry называются `support-ticket-router`. Экспорт runs и Registry: `python scripts/export_mlflow.py`.
 
 ## Тесты
 
@@ -77,8 +80,9 @@ pytest
 ## Сервис
 
 ```bash
-uvicorn app.main:app --port 8000                 # отдает champion
-MODEL_VERSION=v1 uvicorn app.main:app --port 8000   # конкретная версия (откат без пересборки)
+MODELS_DIR=release uvicorn app.main:app --port 8000      # модели из release/, без запуска pipeline
+uvicorn app.main:app --port 8000                         # модели из artifacts/models после pipeline
+MODEL_VERSION=v2 MODELS_DIR=release uvicorn app.main:app --port 8000   # конкретная версия (откат)
 ```
 
 ```bash
@@ -90,29 +94,31 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{"te
 Ответ:
 
 ```json
-{"request_id": "5f0c...", "label": "payment", "confidence": 0.97, "model_version": "v4", "registry_version": 3, "run_id": "5e71ef93..."}
+{"request_id": "c1f0...", "label": "payment", "confidence": 0.93, "needs_review": false, "model_version": "v4", "registry_version": 3, "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f"}
 ```
 
-Ошибки ввода - `422` с полем `error`: `empty_text`, `no_letters`, `text_too_long` (модель не вызывается), `invalid_request` (неверная схема).
+`needs_review: true`, если уверенность ниже `REVIEW_THRESHOLD` (0.5). Ошибки ввода - `422` с полями `error` и `detail`:
+`empty_text`, `no_letters`, `text_too_long` (модель не вызывается), `invalid_request` (неверная схема).
 
 Smoke-тест: `python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4`.
 
 ## Docker
 
+Образ собирается из `release/`, то есть из тех же моделей, что в Registry и паспорте.
+
 ```bash
-python -m pipeline.run --version v1 && python -m pipeline.run --version v4   # модели попадают в образ
 docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t ticket-router:v4 .
 docker run -d -p 8000:8000 --name svc ticket-router:v4
 python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4
-docker run -d -p 8001:8000 -e MODEL_VERSION=v1 --name svc_v1 ticket-router:v4    # откат
-python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1
+docker run -d -p 8001:8000 -e MODEL_VERSION=v2 --name svc_v2 ticket-router:v4    # откат
+python scripts/smoke_test.py --url http://localhost:8001 --expect-version v2
 ```
 
 ## Откат
 
 - Сервис: перезапуск с `MODEL_VERSION=<предыдущая версия>` и повторный smoke-тест.
-- Registry и версия по умолчанию: `python -m pipeline.rollback` (на `previous`) или `python -m pipeline.rollback --to v1`.
-  Меняет алиасы `champion`/`previous` и `artifacts/models/champion.json`, пишет запись в `artifacts/service/release_history.jsonl`.
+- Registry: `python -m pipeline.rollback` (на `previous`) или `python -m pipeline.rollback --to v4`.
+  Меняет алиасы `champion`/`previous`, `champion.json` и пишет запись в журнал выпусков (`artifacts/service/release_history.jsonl`).
 
 ## Airflow
 
@@ -129,38 +135,37 @@ DAG `ticket_router_pipeline`: `prepare >> train >> evaluate >> validate >> publi
 
 ## CI
 
-`.github/workflows/ci.yml`, два job'а:
-1. pipeline-tests-docker: pipeline v1 -> v2 (обязана быть заблокирована) -> v3 (обязана быть заблокирована) -> v4 -> повтор v4;
-   pytest; мониторинг на симулированном трафике; `docker build`; smoke-тест v4; откат на v1 и повторный smoke-тест.
+`.github/workflows/ci.yml`:
+1. pipeline-tests-docker: pipeline v1, v2, v3 (обязана быть заблокирована), v4 и повтор v4; сравнение отпечатков
+   предсказаний с `release/`; pytest; мониторинг; `docker build`; smoke v4; откат на previous и повторный smoke.
 2. airflow: Airflow standalone, три запуска DAG, проверка состояний задач, скриншоты UI.
-
-Без платного API, ключей, GPU и скачивания больших моделей.
 
 ## Логи и мониторинг
 
-Каждый запрос - строка JSON в `logs/requests.jsonl` (и в stdout): `ts`, `request_id`, `path`, `status`, `latency_ms`,
-`model_version`, `run_id`, `label`, `confidence`, `text_len`, `text_sha256`, `error`. Сам текст обращения не логируется.
+Каждый запрос - строка JSON в `logs/requests.jsonl` и в stdout: `ts`, `request_id`, `path`, `status`, `latency_ms`,
+`model_version`, `run_id`, `label`, `confidence`, `needs_review`, `text_len`, `text_sha256`, `error`. Сам текст обращения не логируется.
 
 ```bash
-python scripts/simulate_traffic.py -n 200                 # обычный трафик (in-process)
-python scripts/simulate_traffic.py -n 200 --mode drift    # дрейф: английский, мусор, другие темы
+python scripts/simulate_traffic.py --url http://localhost:8000 -n 200               # обычный трафик через HTTP
+python scripts/simulate_traffic.py --url http://localhost:8000 -n 200 --mode drift  # дрейф
 python scripts/monitor.py --log logs/requests.jsonl --out artifacts/monitoring/summary.json
 ```
 
-Пороги - `configs/monitoring.json`. Примеры: `artifacts/monitoring/summary_normal.json` (OK) и `summary_drift.json` (ALERT).
+Без `--url` трафик идет в приложение внутри процесса. Пороги - `configs/monitoring.json`.
 
 ## Типичные сбои
 
 | Симптом | Причина | Решение |
 |---|---|---|
-| `RuntimeError: нет .../champion.json` при старте сервиса | не выпущена ни одна версия | `python -m pipeline.run --version v4` или задать `MODEL_VERSION` |
-| `validate ... BLOCKED`, код выхода 1 | версия не прошла quality gate | это ожидаемое поведение; причина в `artifacts/pipeline_runs/<v>/gate.json` |
+| `RuntimeError: нет .../champion.json` при старте сервиса | не выпущена ни одна версия | `MODELS_DIR=release` или запустить pipeline |
+| `validate ... BLOCKED`, код выхода 1 | версия не прошла quality gate | ожидаемое поведение, причина в `artifacts/work/<v>/gate.json` |
 | `publish ... уже выпущена с другой моделью` | изменили конфиг, не меняя имя версии | завести новую версию `configs/vN.json` |
 | `UntrustedTypesFoundException` в MLflow | своя функция в sklearn-пайплайне | добавить ее в `skops_trusted_types` в `pipeline/train.py` |
 | Airflow не стартует на Windows | Airflow не поддерживает Windows | WSL или CI job `airflow` |
 
 ## Ограничения
 
-- Данные синтетические и шаблонные: holdout почти идеален, реальное качество оценивает только eval_v1 (20 случаев, одна ошибка ~ 0.05 macro-F1).
+- Данных мало и они шаблонные: на новых формулировках (holdout по исходным фразам) macro-F1 0.46-0.59, хотя на eval 0.82-0.87.
 - Обращения с несколькими темами (b02) маршрутизируются по самому «громкому» слову.
-- Только русский язык и транслит; английский текст получает низкую уверенность (видно в мониторинге дрейфа).
+- Только русский язык и транслит; английский текст получает низкую уверенность и уходит на ручную проверку.
+- Скриншоты MLflow снимались скриптом `scripts/screenshots_mlflow.py` (нужен `requirements-dev.txt`).

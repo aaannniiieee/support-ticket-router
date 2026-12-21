@@ -1,0 +1,7 @@
+[OK] GET /health -> 200: {"status": "ok", "model_version": "v4"}
+[OK] GET /version: {"model_version": "v4", "registry_name": "support-ticket-router", "registry_version": 3, "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f", "model_sha256": "fee5763b0b14868b7c9afe1b92be5ecf57369bc26dda02b156479c9a1b8a58cb", "data_version": "tickets_v2", "eval_version": "eval_v1", "macro_f1": 0.8714, "git_commit": "665dfa66bb3cea684b97ccb33781cd30b888d012", "published_at": "2026-12-21T18:53:27"}
+[OK] версия = v4: "v4"
+[OK] POST /predict -> 200 и request_id: {"request_id": "1530ee4f465b4916ba8580f0a5f16cfe", "label": "payment", "confidence": 0.9285, "needs_review": false, "model_version": "v4", "registry_version": 3, "run_id": "ca97d01be1c542da9f8ae972a8bc8d2f"}
+[OK] категория = payment: "payment"
+[OK] пустой текст -> 422: {"request_id": "cb0440458b3f40a693a170fb46e5d374", "error": "empty_text", "detail": "текст пустой или состоит только из пробелов; модель не вызывалась"}
+SMOKE PASSED

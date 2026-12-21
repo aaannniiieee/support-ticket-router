@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "run_id": "3e9ba9cb0060449ca35afdb399f56d2b",
+  "model_sha256": "9c9718b5604698fd2d59d6a54dca13add95b6306d91f913b1566ca40538d1246",
+  "predictions_sha256": "36ee6d6356b431ce416655936a8dfe6910788a3030f8338470a6f8747151a98a",
+  "holdout_macro_f1": 0.4636,
+  "train_rows": 229,
+  "macro_f1": 0.8214,
+  "accuracy": 0.8235,
+  "invalid_rejected_rate": 1.0,
+  "latency_ms_mean": 0.2106,
+  "latency_ms_max": 0.413,
+  "n_scored": 17,
+  "n_invalid": 3,
+  "n_errors": 3,
+  "accuracy_normal": 0.8889,
+  "accuracy_boundary": 0.7143,
+  "accuracy_security": 1.0
+}

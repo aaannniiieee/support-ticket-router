@@ -21,7 +21,9 @@ def main() -> None:
     latest = {}
     for r in export["runs"]:
         if r["status"] == "FINISHED":
-            latest[r["tags"].get("model_version")] = r["run_id"]
+            latest.setdefault(r["tags"].get("model_version"), r["run_id"])
+    for v in export["registry"]["versions"]:
+        latest[v["tags"]["release"]] = v["run_id"]
     ids = [latest[v] for v in ("v1", "v2", "v3", "v4") if v in latest]
     pages = {
         "mlflow_runs.png": (f"/#/experiments/{exp_id}/runs", 900),

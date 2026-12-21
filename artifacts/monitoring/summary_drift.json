@@ -1,0 +1,33 @@
+{
+  "requests_total": 200,
+  "predict_requests": 200,
+  "model_versions": {
+    "v4": 200
+  },
+  "status_codes": {
+    "200": 200
+  },
+  "error_rate": 0.0,
+  "reject_rate": 0.0,
+  "reject_reasons": {},
+  "latency_ms": {
+    "p50": 0.96,
+    "p95": 1.38,
+    "max": 10.97
+  },
+  "label_share": {
+    "account": 0.055,
+    "booking": 0.17,
+    "breakdown": 0.285,
+    "other": 0.18,
+    "payment": 0.31
+  },
+  "low_confidence_share": 0.675,
+  "needs_review_share": 0.675,
+  "mean_text_len": 36.2,
+  "status": "ALERT",
+  "alerts": [
+    "low_confidence_share 0.675 > 0.3"
+  ],
+  "action": "Если два окна подряд (по 200 запросов) есть ALERT по error_rate или low_confidence_share, а доля переназначенных оператором обращений за сутки выше 20%, откатываем champion на previous: python -m pipeline.rollback"
+}

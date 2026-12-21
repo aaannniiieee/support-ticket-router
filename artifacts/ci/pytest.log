@@ -10,4 +10,4 @@ tests/test_api.py::test_health
     warnings.warn(depr_msg, FutureWarning)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-41 passed, 3 warnings in 1.38s
+41 passed, 3 warnings in 2.04s

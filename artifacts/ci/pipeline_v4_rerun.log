@@ -1,5 +1,5 @@
 [prepare] данные без изменений: train=240, holdout=60, eval=20 случаев, train_sha256=63bad3bba04a
-[train] v4: holdout macro-F1=1.000, train_rows=240, run_id=0e137ac93879437f9d1cb8c6ffc41d41
+[train] v4: holdout macro-F1=1.000, train_rows=240, run_id=4d7568e5df4740d68083f1ac9c3809ea
 [evaluate] v4: macro-F1=0.953, accuracy=0.941, invalid_rejected=100%, ошибок=1 из 17
    x b02: ждали breakdown, получили payment (0.4036) - Замок не открываеться, а в приложении аренда идет и деньги к
 [validate] v4: PASSED (macro_f1 0.953 >= 0.8)

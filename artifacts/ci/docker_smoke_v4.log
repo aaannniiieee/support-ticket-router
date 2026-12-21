@@ -1,7 +1,7 @@
 [OK] GET /health -> 200: {"status": "ok", "model_version": "v4"}
-[OK] GET /version: {"model_version": "v4", "registry_name": "support-ticket-router", "registry_version": 2, "run_id": "ddb0d4afb3aa40fcac5f6af1dcb1458e", "model_sha256": "7e394dc9213092310d79fd2d218debd11e5a4fca28df7f3ffe33e9b95703ebca", "data_version": "tickets_v1", "eval_version": "eval_v1", "macro_f1": 0.9532, "git_commit": "2098f2c526bb43c802aeff8f66f6df6e68c9cd5e", "published_at": "2026-12-19T22:12:16"}
+[OK] GET /version: {"model_version": "v4", "registry_name": "support-ticket-router", "registry_version": 2, "run_id": "41a739c87a814d7e84ac75ef083b7d5c", "model_sha256": "7e394dc9213092310d79fd2d218debd11e5a4fca28df7f3ffe33e9b95703ebca", "data_version": "tickets_v1", "eval_version": "eval_v1", "macro_f1": 0.9532, "git_commit": "f6b1850a1f71c0d6d31f9892e622ebd707016018", "published_at": "2026-12-21T18:33:02"}
 [OK] версия = v4: "v4"
-[OK] POST /predict -> 200 и request_id: {"request_id": "36d1b927922d457b9d170f01516907b5", "label": "payment", "confidence": 0.9795, "model_version": "v4", "registry_version": 2, "run_id": "ddb0d4afb3aa40fcac5f6af1dcb1458e"}
+[OK] POST /predict -> 200 и request_id: {"request_id": "df1f03cd00574292a455a070a9512cba", "label": "payment", "confidence": 0.9795, "model_version": "v4", "registry_version": 2, "run_id": "41a739c87a814d7e84ac75ef083b7d5c"}
 [OK] категория = payment: "payment"
-[OK] пустой текст -> 422: {"request_id": "923ebafb5d3449e7b606019fabacd698", "error": "empty_text", "detail": "текст пустой, слишком длинный или не содержит букв; модель не вызывалась"}
+[OK] пустой текст -> 422: {"request_id": "a40d03d579ef4029ba464c875bda0da5", "error": "empty_text", "detail": "текст пустой, слишком длинный или не содержит букв; модель не вызывалась"}
 SMOKE PASSED

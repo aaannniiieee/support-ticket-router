@@ -16,9 +16,9 @@
     "no_letters": 1
   },
   "latency_ms": {
-    "p50": 1.27,
-    "p95": 1.53,
-    "max": 7.17
+    "p50": 1.3,
+    "p95": 1.54,
+    "max": 7.2
   },
   "label_share": {
     "account": 0.204,

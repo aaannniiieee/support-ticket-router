@@ -1,7 +1,7 @@
 # Запуски DAG `ticket_router_pipeline`
 
 Airflow 3.4.1 standalone в GitHub Actions, job `airflow`:
-https://github.com/aaannniiieee/ml-lifecycle-project/actions/runs/50546183953
+https://github.com/aaannniiieee/support-ticket-router/actions/runs/50870125523
 
 Зависимости задач: `prepare >> train >> evaluate >> validate >> publish` (`dag_tasks.txt`, `dag_structure.dot`, скриншот `screenshots/airflow_dag_graph.png`).
 

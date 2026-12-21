@@ -45,7 +45,7 @@ jobs:
           python - <<'PY' | tee ci_logs/release_reproducibility.log
           import json, sys
           ok = True
-          for v in ('v1', 'v4'):
+          for v in sorted(p.name for p in __import__('pathlib').Path('release').iterdir() if p.is_dir()):
               rel = json.load(open(f'release/{v}/release.json'))
               ci = json.load(open(f'artifacts/models/{v}/release.json'))
               same = rel['predictions_sha256'] == ci['predictions_sha256']
@@ -79,13 +79,14 @@ jobs:
           python scripts/smoke_test.py --url http://localhost:8000 --expect-version v4 --expect-run-id $RUN_ID | tee ci_logs/docker_smoke_v4.log
         shell: bash -o pipefail {0}
 
-      - name: Rollback to v1 and smoke test again
+      - name: Rollback to previous and smoke test again
         run: |
-          docker run -d --name svc_rollback -e MODEL_VERSION=v1 -p 8001:8000 ticket-router:v4
-          RUN_ID=$(python -c "import json;print(json.load(open('release/v1/release.json'))['run_id'])")
-          python scripts/smoke_test.py --url http://localhost:8001 --expect-version v1 --expect-run-id $RUN_ID | tee ci_logs/docker_smoke_rollback_v1.log
+          PREV=$(python -c "import json;print(json.load(open('release/champion.json'))['previous']['version'])")
+          RUN_ID=$(python -c "import json,sys;print(json.load(open(f'release/{sys.argv[1]}/release.json'))['run_id'])" $PREV)
+          docker run -d --name svc_rollback -e MODEL_VERSION=$PREV -p 8001:8000 ticket-router:v4
+          python scripts/smoke_test.py --url http://localhost:8001 --expect-version $PREV --expect-run-id $RUN_ID | tee ci_logs/docker_smoke_rollback_previous.log
           docker logs svc > ci_logs/docker_svc_v4.log 2>&1
-          docker logs svc_rollback > ci_logs/docker_svc_rollback_v1.log 2>&1
+          docker logs svc_rollback > ci_logs/docker_svc_rollback_previous.log 2>&1
         shell: bash -o pipefail {0}
 
       - uses: actions/upload-artifact@v4

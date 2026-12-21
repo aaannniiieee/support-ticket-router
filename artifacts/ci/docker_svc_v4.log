@@ -2,8 +2,8 @@ INFO:     Started server process [1]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-INFO:     172.17.0.1:57346 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57346 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57346 - "GET /version HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57346 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:57346 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.17.0.1:36868 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36868 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36868 - "GET /version HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36868 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:36868 - "POST /predict HTTP/1.1" 422 Unprocessable Entity

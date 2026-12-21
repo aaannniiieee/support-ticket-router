@@ -75,7 +75,7 @@ accuracy на обычных случаях >= 0.85, все невалидные
 | Publish | только после `gate.json` с `passed`; выпущенная версия не перезаписывается другой моделью |
 | Повтор | повтор v4 -> «уже выпущена, ничего не меняю»; повтор v1 после выпуска v4 -> заблокирован как хуже champion; champion меняется только через `publish` новой версии или `pipeline.rollback` (`artifacts/service/rerun_v4.log`, `rerun_v1.log`) |
 | DAG | `ticket_router_pipeline`, параметр `version`, `retries=1` (у `validate` 0) |
-| Запуски | AIRFLOW_RUNS |
+| Запуски | Airflow 3.4.1 в CI: `1_success_v4` success (publish выпустил v4); `2_blocked_v3` failed: validate failed, publish `upstream_failed`; `3_rerun_v4` success, publish «уже выпущена, ничего не меняю». Подтверждение: `artifacts/airflow/RUNS.md`, `RUNS_CHECK.txt`, `task_logs/`, `screenshots/` |
 
 ## 6. Сервис, Docker, тесты, CI
 
@@ -84,9 +84,9 @@ accuracy на обычных случаях >= 0.85, все невалидные
 | API | `POST /predict` `{"text": str}` -> `request_id, label, confidence, needs_review, model_version, registry_version, run_id`; `GET /health`; `GET /version` |
 | Ошибки | 422 `empty_text`, `no_letters`, `text_too_long` (модель не вызывается, у каждой причины свой текст), `invalid_request` (схема, тело > 10 000 символов) |
 | Настройки | переменные окружения `MODEL_VERSION`, `MODELS_DIR`, `LOG_PATH`, `REVIEW_THRESHOLD`, `MLFLOW_TRACKING_URI`; список в `.env.example` |
-| Docker | образ собирается из `release/` (те же модели, что в Registry и в этом паспорте); DOCKER_TAG |
+| Docker | образ собирается из `release/` (те же модели, что в Registry и в этом паспорте); в CI собран `ticket-router:e961739` (= `ticket-router:v4`); smoke-тест проверяет, что `/version` отдает v4 с run_id `ca97d01b...`, после отката `MODEL_VERSION=v2` - run_id `e8c5bd30...` (`artifacts/ci/docker_smoke_v4.log`, `docker_smoke_rollback_previous.log`) |
 | Тесты | `tests/`: API, модель, gate, pipeline (разбиение данных, повторный publish), безопасность |
-| CI | CI_RUN |
+| CI | https://github.com/aaannniiieee/support-ticket-router/actions/runs/50875936989 - pipeline v1-v4 и повтор, сравнение `predictions_sha256` переобученных моделей с `release/` (совпадает для v2 и v4, `artifacts/ci/release_reproducibility.log`), pytest 49/49, мониторинг, Docker, smoke, откат; job `airflow` |
 
 ## 7. Эксплуатация, откат, ресурсы, безопасность
 

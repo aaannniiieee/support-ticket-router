@@ -1,7 +1,8 @@
-[prepare] данные без изменений: train=240, holdout=60, eval=20 случаев, train_sha256=63bad3bba04a
-[train] v2: holdout macro-F1=1.000, train_rows=240, run_id=2ee32f5b0d8c49829faa9ad39b12c08d
-[evaluate] v2: macro-F1=0.885, accuracy=0.882, invalid_rejected=100%, ошибок=2 из 17
-   x b02: ждали breakdown, получили payment (0.4036) - Замок не открываеться, а в приложении аренда идет и деньги к
-   x b05: ждали account, получили other (0.2553) - ne mogu voiti v akkaunt
-[validate] v2: BLOCKED - macro_f1=0.885 хуже текущего champion v1 (0.953)
-[run] v2: остановлено на validate, publish не выполнялся
+[prepare] данные без изменений: train=229, holdout=71, eval=20 случаев, train_sha256=dd434622731c
+[train] v2: holdout macro-F1=0.587, train_rows=229, run_id=6a6545599716493889cb3599265ed862, predictions_sha256=754230d5c934
+[evaluate] v2: macro-F1=0.821, accuracy=0.824, invalid_rejected=100%, ошибок=3 из 17
+   x n05: ждали other, получили payment (0.3412) - Спасибо за сервис, катались всей семьей, очень понравилось
+   x b02: ждали breakdown, получили payment (0.624) - Замок не открываеться, а в приложении аренда идет и деньги к
+   x b05: ждали account, получили breakdown (0.2699) - ne mogu voiti v akkaunt
+[validate] v2: PASSED (macro_f1 0.821 >= 0.8)
+[publish] v2: выпущена как support-ticket-router v2, champion = v2, previous = v1

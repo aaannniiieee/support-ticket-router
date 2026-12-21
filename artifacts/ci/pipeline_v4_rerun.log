@@ -1,6 +1,7 @@
-[prepare] данные без изменений: train=240, holdout=60, eval=20 случаев, train_sha256=63bad3bba04a
-[train] v4: holdout macro-F1=1.000, train_rows=240, run_id=4d7568e5df4740d68083f1ac9c3809ea
-[evaluate] v4: macro-F1=0.953, accuracy=0.941, invalid_rejected=100%, ошибок=1 из 17
-   x b02: ждали breakdown, получили payment (0.4036) - Замок не открываеться, а в приложении аренда идет и деньги к
-[validate] v4: PASSED (macro_f1 0.953 >= 0.8)
-[publish] v4: уже выпущена (registry v2), без изменений
+[prepare] данные без изменений: train=229, holdout=71, eval=20 случаев, train_sha256=dd434622731c
+[train] v4: holdout macro-F1=0.587, train_rows=229, run_id=3957119c0fec41289662f91ef97954bf, predictions_sha256=4157563adb7d
+[evaluate] v4: macro-F1=0.871, accuracy=0.882, invalid_rejected=100%, ошибок=2 из 17
+   x n05: ждали other, получили payment (0.3412) - Спасибо за сервис, катались всей семьей, очень понравилось
+   x b02: ждали breakdown, получили payment (0.624) - Замок не открываеться, а в приложении аренда идет и деньги к
+[validate] v4: PASSED (macro_f1 0.871 >= 0.8)
+[publish] v4: уже выпущена (registry v3), ничего не меняю; champion = v4
